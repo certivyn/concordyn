@@ -3,11 +3,11 @@
 3,500 **fully synthetic** patients screened against an original CKD SGLT2-style eligibility
 protocol (`sources/ckd_sglt2_protocol.txt`). 423 are eligible under the gold rules.
 
-- **Patients:** ProtoScreen synthetic generator, seed 42 (development and hold-out splits together;
+- **Patients:** [ProtoScreen](https://github.com/efchea1/protoscreen) synthetic generator, seed 42 (development and hold-out splits together;
   the original split is kept in `input.protoscreen_split`). All 3,500 are used because ProtoScreen's
   500-patient hold-out has only 61 eligible patients, too few for any subgroup FNR comparison at
   the default minimum of 30.
-- **Gold labels:** ProtoScreen `labeling/gold_rules.py`, deterministic rules written from the
+- **Gold labels:** ProtoScreen's `labeling/gold_rules.py`, deterministic rules written from the
   protocol text. Not clinician-labelled.
 - **Subgroups:** sex, race_ethnicity, age_band, diabetes, ckd_diagnosis_flag.
 

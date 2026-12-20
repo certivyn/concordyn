@@ -16,8 +16,8 @@ planted in the reference pack is found exactly, and a byte-for-byte check of the
 that CI runs on Windows, macOS and Linux (Python 3.11–3.13).
 
 Concordyn is the measurement layer for Certivyn (a platform for gating and improving clinical
-agents, not yet released). It grew out of ProtoScreen, which showed the approach on one
-eligibility-screening task.
+agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
+which showed the approach on one eligibility-screening task.
 
 ---
 
@@ -67,6 +67,15 @@ code. The tests then check that Concordyn finds exactly those numbers.
 | 40 fabricated quotes, 20 real quotes with wrong positions | 40 not found, 20 position mismatches | 40 and 20 |
 | No answer for 25 records | coverage 3,475 / 3,500 | 3,475 / 3,500, with a warning |
 | Probabilities pushed toward 0.5 for Hispanic ineligible patients | Hispanic has the worst calibration | Hispanic ECE 0.41 vs 0.07–0.09 for the other groups |
+
+![Planted faults found by Concordyn](docs/figures/planted_faults.png)
+
+*Planted-faults run, 3,475 scored synthetic patients. **a**, False-negative rate by sex and by
+race/ethnicity, with 95% Wilson intervals; the counts are eligible patients missed / eligible
+patients in the group. Open circles are groups with fewer than 30 eligible patients, which
+Concordyn reports but does not compare. **b**, Expected calibration error by race/ethnicity (all
+groups have at least 30 records). Blue marks the groups where faults were planted. Drawn from the
+committed report by `scripts/make_readme_figure.py`.*
 
 The same run shows two things a reader should expect from real data:
 
@@ -172,7 +181,7 @@ institution: [docs/private_deployment.md](docs/private_deployment.md).
 
 ## 7. How Concordyn narrows the usual limits of evaluation
 
-Some limits are permanent (section 8). These are the ones a measurement tool *can* do something
+Some limits are permanent (section 9). These are the ones a measurement tool *can* do something
 about:
 
 | Common problem | What Concordyn does |
@@ -190,7 +199,19 @@ about:
 | Schemas changing under users | The v1.0 schema is published in [docs/schemas/v1.0](docs/schemas/v1.0), and a test fails if the code drifts from it. |
 | Future trajectory scoring breaking v1 users | v1 records already accept agent `trajectory` steps (stored, not yet scored), so v2 adds scoring without changing the format. |
 
-## 8. What Concordyn does not do
+## 8. What broke while building it, and the fix
+
+| Problem | How it showed up | Fix |
+|---|---|---|
+| ProtoScreen's hold-out was too small for subgroup checks | The 500-patient hold-out has 61 eligible patients, so no subgroup could reach 30 eligible on both sides of a comparison. Every FNR gap would have been skipped. | The reference pack uses all 3,500 synthetic patients (423 eligible). ProtoScreen's frozen hold-out is untouched. |
+| A reference value in a test was wrong | One interval test failed: it expected a lower bound of 0.0026 for 6/7 vs 2/7. | Checked against statsmodels, which agreed with Concordyn (0.0582). The remembered value was wrong, not the code. Every reference value in the tests is now checked against statsmodels. |
+| Equal rates hid the comparison | On the precise run, every group's FNR was 0, and the "largest gap" line disappeared, which read as "not checked". | The comparison now picks two different groups, so equal rates show a gap of 0. |
+| Windows line endings would break things | A Windows checkout can turn `\n` into `\r\n`, which changes file checksums and shifts every citation position by one character per line. | `.gitattributes` keeps `\n`, and the reader and checksum code also turn `\r\n` into `\n`. A test copies the pack with Windows line endings and checks that it still verifies. |
+| The schema check would fail for no reason | Comparing the exact JSON Schema text would fail on a newer Pydantic that formats schemas slightly differently. | The test compares the contract (field names, required fields, allowed values). A separate check confirms that renaming a field is still caught. |
+| MCP tests could hide CLI tests | The tests skip themselves when FastMCP is missing. Because they shared a file with the CLI tests, those would have been skipped too. | Separate test files, so the CLI tests always run. |
+| The pack README could break the pack | Adding a README after writing checksums made the pack fail verification, and a rebuild would have deleted it. | The build script writes the README too. Two rebuilds from scratch give identical files. |
+
+## 9. What Concordyn does not do
 
 - It does not establish clinical ground truth. It measures agreement with *your* gold labels.
 - It cannot fix biased gold labels. Annotator agreement shows disagreement, not shared bias.
@@ -202,7 +223,7 @@ about:
 
 More detail: [docs/limitations.md](docs/limitations.md).
 
-## 9. MCP server
+## 10. MCP server
 
 Agents, pipelines and Certivyn's Measurement Gate can call Concordyn directly:
 
@@ -221,7 +242,7 @@ Example client configuration:
 { "mcpServers": { "concordyn": { "command": "concordyn", "args": ["serve"] } } }
 ```
 
-## 10. Repository layout
+## 11. Repository layout
 
 ```
 concordyn/
@@ -233,20 +254,20 @@ concordyn/
   cli.py        command line
 benchmarks/eligibility-screening-synthetic-v1/   reference pack, expected answers, golden reports
 examples/bring_your_own_data/                    a second task, with several annotators per record
-docs/                                            schema, metrics, packs, private use, limitations
-scripts/                                         pack builder (maintainers) and schema export
+docs/                                            schema, metrics, packs, private use, limitations, figures
+scripts/                                         pack builder and README figure (maintainers), schema export
 tests/                                           66 tests
 ```
 
-## 11. Relation to ProtoScreen and Certivyn
+## 12. Relation to ProtoScreen and Certivyn
 
-- **ProtoScreen** built and evaluated one eligibility-screening pipeline. Its hold-out set stays
+- **[ProtoScreen](https://github.com/efchea1/protoscreen)** built and evaluated one eligibility-screening pipeline. Its hold-out set stays
   frozen. Concordyn takes its evaluation ideas, generalises them to any labelled task, and uses
   its synthetic cohort for the reference pack.
 - **Certivyn** (planned) will call Concordyn through MCP to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
-## 12. Next
+## 13. Next
 
 - **v1.1:** reliability and equity plots; reference packs for the heart-failure and diabetes
   protocols; a pack built from real ClinicalTrials.gov eligibility text.
