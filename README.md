@@ -19,7 +19,7 @@ exactly, and byte-for-byte checks of the reference reports that CI runs on Windo
 (Python 3.11–3.13). Before 2.0.0: recorded real agent runs, gate contract tests and plots
 ([design](docs/v2_design.md)).
 
-Concordyn is the measurement layer for Certivyn (a platform for gating and improving clinical
+Concordyn is the measurement layer for [Certivyn](https://github.com/efchea1/certivyn) (a platform for gating and improving clinical
 agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
 which showed the approach on one eligibility-screening task.
 
@@ -322,7 +322,7 @@ tests/                                           100 tests; fixtures/v1.0 holds 
 - **[ProtoScreen](https://github.com/efchea1/protoscreen)** built and evaluated one eligibility-screening pipeline. Its hold-out set stays
   frozen. Concordyn takes its evaluation ideas, generalises them to any labelled task, and uses
   its synthetic cohort for the reference pack.
-- **Certivyn** (planned) will call Concordyn through MCP to decide whether an agent's output
+- **[Certivyn](https://github.com/efchea1/certivyn)** (planned) will call Concordyn through MCP to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
 ## 14. Next
