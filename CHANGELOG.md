@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.1 (December 20, 2026)
+
+First release on PyPI: `pip install concordyn`. No change to any metric or report field.
+
+- The four reference packs now ship inside the package (`concordyn_benchmarks`, about 0.3 MB
+  compressed), so `concordyn list` and `concordyn run` work straight after `pip install`, offline.
+  Before this, an installed copy outside a source checkout found no packs.
+- The README's links and figure use full GitHub addresses, so they also work on the PyPI page.
+- CI builds the package, installs it in a clean environment outside the repository, and checks
+  that every pack verifies and every report matches its golden report byte for byte
+  (`scripts/check_wheel.py`).
+- Publishing workflow (`.github/workflows/publish.yml`): run by hand for a TestPyPI rehearsal;
+  publishing a GitHub Release uploads to PyPI. It uses PyPI Trusted Publishing, so no password
+  or API token is stored anywhere.
+
 ## 2.0.0 (December 20, 2026)
 
 Concordyn now scores the steps of agent runs as well as final answers, and can check a single live

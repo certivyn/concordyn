@@ -157,11 +157,28 @@ class PackLoader(ABC):
     def load(self, pack_id: str) -> BenchmarkPack: ...
 
 
+def bundled_root() -> Optional[Path]:
+    """The packs shipped inside the installed package (`concordyn_benchmarks`), if any.
+    In a source checkout installed with `pip install -e .` this is the repository's benchmarks/."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.find_spec("concordyn_benchmarks")
+    except (ImportError, ValueError):
+        return None
+    for loc in (spec.submodule_search_locations or []) if spec else []:
+        if Path(loc).is_dir():
+            return Path(loc)
+    return None
+
+
 def default_root() -> Path:
+    """$CONCORDYN_BENCHMARKS if set, else the packs installed with Concordyn, else the
+    benchmarks/ folder of a source checkout."""
     env = os.environ.get(DEFAULT_ROOT_ENV)
     if env:
         return Path(env)
-    return Path(__file__).resolve().parents[2] / "benchmarks"
+    return bundled_root() or Path(__file__).resolve().parents[2] / "benchmarks"
 
 
 class FilesystemLoader(PackLoader):

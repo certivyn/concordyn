@@ -9,12 +9,12 @@
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
 
-**Version 2.0.0 (December 20, 2026).** Concordyn scores an agent's final answers *and* the steps of
+**Version 2.0.1 (December 20, 2026).** Concordyn scores an agent's final answers *and* the steps of
 its runs: who it fails, whether its confidence means anything, whether its quotes are real, and
 whether it did its checks before deciding. It can also check a single live run that has no gold
 label yet. Every number comes with an interval, every report is reproducible to the byte on
 Windows, macOS and Linux, and every metric is proven on packs with faults planted on purpose.
-[What's new](CHANGELOG.md).
+[What's new](https://github.com/efchea1/concordyn/blob/main/CHANGELOG.md).
 
 Concordyn is the measurement layer for [Certivyn](https://github.com/efchea1/certivyn) (a platform
 for gating and improving clinical agents, in development). It grew out of
@@ -47,7 +47,7 @@ is not informative.
 Accuracy of 0.957 sounds good. This screener, ProtoScreen's template baseline on a type 2 diabetes
 protocol, swaps "BMI 40 or more" for a yes/no obesity flag. The subgroup view shows who pays:
 
-![Diabetes template screener misses every eligible patient with obesity](docs/figures/t2d_template_fnr.png)
+![Diabetes template screener misses every eligible patient with obesity](https://raw.githubusercontent.com/efchea1/concordyn/main/docs/figures/t2d_template_fnr.png)
 
 *False-negative rate (eligible patients missed) by subgroup, 3,500 synthetic patients, with 95%
 Wilson intervals; counts are missed / eligible. Open dots: groups with fewer than 30 eligible
@@ -65,7 +65,7 @@ Four reference packs, all built from ProtoScreen's synthetic cohort:
 
 How "found exactly" is checked: the build scripts count the expected answers directly, separately
 from Concordyn's code, and the tests require Concordyn to match them. Full tables, both figures and
-the recorded-run findings: **[docs/results.md](docs/results.md)**.
+the recorded-run findings: **[docs/results.md](https://github.com/efchea1/concordyn/blob/main/docs/results.md)**.
 
 ## 3. What a report contains
 
@@ -82,11 +82,19 @@ the recorded-run findings: **[docs/results.md](docs/results.md)**.
 | Provenance | Concordyn and schema versions, data origin, gold-label source, SHA-256 fingerprints of the inputs and settings, and the limitations that apply to this run. |
 
 Every report comes as JSON (for machines and the Certivyn gate) and Markdown (for people), with
-optional figures. Every metric's definition: [docs/metrics.md](docs/metrics.md).
+optional figures. Every metric's definition: [docs/metrics.md](https://github.com/efchea1/concordyn/blob/main/docs/metrics.md).
 
 ## 4. Quick start
 
-**Windows (PowerShell):**
+**From PyPI** (the four reference packs are included, so this works offline):
+
+```bash
+pip install concordyn            # add [plots] for figures, [mcp] for the MCP server
+concordyn list
+concordyn run eligibility-screening-t2d-synthetic-v1 template --md report.md
+```
+
+**From source**, to run the tests or build packs. **Windows (PowerShell):**
 
 ```powershell
 git clone https://github.com/efchea1/concordyn.git
@@ -178,10 +186,10 @@ which facts must be right:
    {"step_id": "s3", "action_type": "decision", "effect": "decide", "label": "eligible", "confidence": 0.93}]}
 ```
 
-Full field list: [docs/data_schema.md](docs/data_schema.md). A worked example on a different task:
-[examples/bring_your_own_data](examples/bring_your_own_data). Running on private data inside an
-institution: [docs/private_deployment.md](docs/private_deployment.md). Adding a pack:
-[docs/adding_benchmarks.md](docs/adding_benchmarks.md).
+Full field list: [docs/data_schema.md](https://github.com/efchea1/concordyn/blob/main/docs/data_schema.md). A worked example on a different task:
+[examples/bring_your_own_data](https://github.com/efchea1/concordyn/tree/main/examples/bring_your_own_data). Running on private data inside an
+institution: [docs/private_deployment.md](https://github.com/efchea1/concordyn/blob/main/docs/private_deployment.md). Adding a pack:
+[docs/adding_benchmarks.md](https://github.com/efchea1/concordyn/blob/main/docs/adding_benchmarks.md).
 
 ## 6. Checking a live run, with no gold label
 
@@ -218,7 +226,7 @@ Tools: `list_available_benchmarks`, `run_benchmark`, `evaluate_predictions`,
 with the field path and a hint for every problem.
 
 The fields a gate may rely on, and the promises about them, are in
-[docs/gate_contract.md](docs/gate_contract.md). Tests read that document and call the tools the
+[docs/gate_contract.md](https://github.com/efchea1/concordyn/blob/main/docs/gate_contract.md). Tests read that document and call the tools the
 way a gate does, so a breaking change fails CI.
 
 ```json
@@ -239,8 +247,8 @@ way a gate does, so a breaking change fails CI.
 
 How Concordyn narrows the limits that a measurement tool *can* do something about (small groups,
 many comparisons, uninformative calibration, disputed labels, skipped cases, reproducibility):
-[docs/limitations.md](docs/limitations.md). What broke while building it, and the fixes:
-[docs/development_notes.md](docs/development_notes.md).
+[docs/limitations.md](https://github.com/efchea1/concordyn/blob/main/docs/limitations.md). What broke while building it, and the fixes:
+[docs/development_notes.md](https://github.com/efchea1/concordyn/blob/main/docs/development_notes.md).
 
 ## 9. Relation to ProtoScreen and Certivyn
 
@@ -248,11 +256,11 @@ many comparisons, uninformative calibration, disputed labels, skipped cases, rep
   eligibility-screening pipeline. Its hold-out set stays frozen. Concordyn generalises its
   evaluation ideas to any labelled task and uses its synthetic cohort for the reference packs.
 - **[Certivyn](https://github.com/efchea1/certivyn)** (in development) calls Concordyn through MCP,
-  relying only on the [gate contract](docs/gate_contract.md), to decide whether an agent's output
+  relying only on the [gate contract](https://github.com/efchea1/concordyn/blob/main/docs/gate_contract.md), to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
 Next for Concordyn: publishing on PyPI and a public demo. Code layout:
-[docs/architecture.md](docs/architecture.md). Design of v2: [docs/v2_design.md](docs/v2_design.md).
+[docs/architecture.md](https://github.com/efchea1/concordyn/blob/main/docs/architecture.md). Design of v2: [docs/v2_design.md](https://github.com/efchea1/concordyn/blob/main/docs/v2_design.md).
 
 ## License and citation
 

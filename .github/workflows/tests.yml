@@ -27,3 +27,20 @@ jobs:
         run: concordyn verify-pack eligibility-screening-synthetic-v1
       - name: Tests (includes byte-for-byte golden reports)
         run: python -m pytest
+
+  package:
+    name: built package works outside the repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build, install in a clean environment, check every pack
+        run: |
+          python -m pip install build
+          python -m build
+          python -m venv /tmp/venv
+          /tmp/venv/bin/pip install dist/*.whl
+          cp scripts/check_wheel.py /tmp/check_wheel.py
+          cd /tmp && /tmp/venv/bin/python check_wheel.py

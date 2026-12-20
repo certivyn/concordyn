@@ -4,10 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "concordyn"
-version = "2.0.0"
+version = "2.0.1"
 description = "Measure how closely clinical AI agents agree with your reference answers, by subgroup, with honest confidence."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Emmanuel Fle Chea" }]
 keywords = ["evaluation", "clinical AI", "agents", "fairness", "calibration", "MCP"]
@@ -33,9 +34,21 @@ concordyn = "concordyn.cli:main"
 
 [project.urls]
 Repository = "https://github.com/efchea1/concordyn"
+Documentation = "https://github.com/efchea1/concordyn/tree/main/docs"
+Changelog = "https://github.com/efchea1/concordyn/blob/main/CHANGELOG.md"
+Issues = "https://github.com/efchea1/concordyn/issues"
 
-[tool.setuptools.packages.find]
-include = ["concordyn*"]
+# The four reference packs ship inside the package as `concordyn_benchmarks`, read straight from
+# benchmarks/, so `pip install concordyn` works offline. tests/test_packaging.py checks this list.
+[tool.setuptools]
+packages = ["concordyn", "concordyn.engine", "concordyn.mcp_server", "concordyn.packs", "concordyn.reporting",
+            "concordyn.schemas", "concordyn_benchmarks"]
+
+[tool.setuptools.package-dir]
+concordyn_benchmarks = "benchmarks"
+
+[tool.setuptools.package-data]
+concordyn_benchmarks = ["**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
