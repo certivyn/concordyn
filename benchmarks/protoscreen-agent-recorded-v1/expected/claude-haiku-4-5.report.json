@@ -1,6 +1,6 @@
 {
   "provenance": {
-    "concordyn_version": "2.0.0a4",
+    "concordyn_version": "2.0.0",
     "schema_version": "1.1",
     "data_origin": "synthetic",
     "pack_id": "protoscreen-agent-recorded-v1",

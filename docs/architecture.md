@@ -21,6 +21,28 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
      CLI · Python API · MCP server (→ Certivyn Measurement Gate)
 ```
 
+## Repository layout
+
+```
+concordyn/
+  schemas/      record, settings, report and live-run check models (Pydantic v2)
+  engine/       metrics: classification, equity, calibration, silent failures, citations, agreement,
+                agent runs (trajectory.py), live-run checks with no gold label (checks.py)
+  packs/        benchmark pack loader and checksum verification
+  reporting/    Markdown renderer (JSON comes from the report model); figures (plots.py, optional)
+  mcp_server/   FastMCP server
+  cli.py        command line
+benchmarks/eligibility-screening-synthetic-v1/   final-answer pack (CKD), expected answers, golden reports
+benchmarks/eligibility-screening-t2d-synthetic-v1/  final-answer pack (type 2 diabetes)
+benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answers, golden reports
+benchmarks/protoscreen-agent-recorded-v1/        150 real agent runs (built from recordings/)
+examples/bring_your_own_data/                    a second task, with several annotators per record
+docs/                                            schemas (v1.0, v1.1), metrics, v2 design, gate contract, packs, private use, limitations
+scripts/                                         pack builders and README figure (maintainers), schema export
+recordings/                                      recorded real agent runs (source of the recorded pack)
+tests/                                           163 tests; fixtures/v1.0 holds Concordyn 1.0's reports
+```
+
 ## Design rules
 
 - **Engine and data are separate.** Nothing in `concordyn/engine` knows about ProtoScreen,

@@ -4,7 +4,7 @@ Status: **approved** (December 19, 2026). Sections 2â€“5 and proof-plan items 1â
 Concordyn 2.0.0a1; proof-plan item 3 (recorded ProtoScreen runs: 150 runs of claude-haiku-4-5,
 recorded December 20, 2026) is built in 2.0.0a2; item 4 (gate contract tests) and live-run checks
 (section 8) are built in 2.0.0a3; plots and a second final-answer pack (type 2 diabetes) in
-2.0.0a4. The 2.0.0 release follows.
+2.0.0a4. Released as **2.0.0** on December 20, 2026 (see `CHANGELOG.md`).
 
 v1 scores an agent's final answer. v2 also scores *how it got there*: the steps of the run. This
 page fixes exactly what each new number means before any code is written, so that the code is
