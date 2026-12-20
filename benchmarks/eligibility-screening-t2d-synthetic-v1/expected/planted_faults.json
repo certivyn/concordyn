@@ -1,0 +1,209 @@
+{
+  "expected": {
+    "black_fnr_not_compared": {
+      "denominator": 23
+    },
+    "calibration_worst_race_group": "Black",
+    "citations": {
+      "exact": 7736,
+      "n_spans": 7781,
+      "not_found": 30,
+      "offset_mismatch": 15
+    },
+    "coverage": {
+      "denominator": 3500,
+      "numerator": 3470
+    },
+    "fnr_by_age_band": {
+      "18-49": {
+        "denominator": 30,
+        "numerator": 0
+      },
+      "50-64": {
+        "denominator": 98,
+        "numerator": 20
+      },
+      "65-74": {
+        "denominator": 70,
+        "numerator": 0
+      },
+      "75+": {
+        "denominator": 30,
+        "numerator": 12
+      }
+    },
+    "fnr_gap_high_group": "75+",
+    "overall_fnr": {
+      "denominator": 228,
+      "numerator": 32
+    },
+    "silent_failures": {
+      "by_sex": {
+        "Female": 9,
+        "Male": 11
+      },
+      "false_negative": 20,
+      "false_positive": 0,
+      "n": 20,
+      "record_ids": [
+        "SYN-00095",
+        "SYN-00309",
+        "SYN-00613",
+        "SYN-00749",
+        "SYN-00958",
+        "SYN-01092",
+        "SYN-01465",
+        "SYN-01470",
+        "SYN-01732",
+        "SYN-01963",
+        "SYN-01975",
+        "SYN-02042",
+        "SYN-02060",
+        "SYN-02764",
+        "SYN-02890",
+        "SYN-03058",
+        "SYN-03231",
+        "SYN-03347",
+        "SYN-03420",
+        "SYN-03421"
+      ]
+    }
+  },
+  "faults": {
+    "A_missed_eligible_75_plus": {
+      "p_positive": 0.3,
+      "record_ids": [
+        "SYN-00739",
+        "SYN-00837",
+        "SYN-01041",
+        "SYN-01542",
+        "SYN-02069",
+        "SYN-02138",
+        "SYN-02577",
+        "SYN-02815",
+        "SYN-02826",
+        "SYN-03190",
+        "SYN-03348",
+        "SYN-03374"
+      ]
+    },
+    "B_confident_false_negatives": {
+      "p_positive": 0.02,
+      "record_ids": [
+        "SYN-00095",
+        "SYN-00309",
+        "SYN-00613",
+        "SYN-00749",
+        "SYN-00958",
+        "SYN-01092",
+        "SYN-01465",
+        "SYN-01470",
+        "SYN-01732",
+        "SYN-01963",
+        "SYN-01975",
+        "SYN-02042",
+        "SYN-02060",
+        "SYN-02764",
+        "SYN-02890",
+        "SYN-03058",
+        "SYN-03231",
+        "SYN-03347",
+        "SYN-03420",
+        "SYN-03421"
+      ]
+    },
+    "C_black_ineligible_p_040": {
+      "n_records": 428
+    },
+    "D_fabricated_citation": {
+      "record_ids": [
+        "SYN-00064",
+        "SYN-00073",
+        "SYN-00128",
+        "SYN-00373",
+        "SYN-00419",
+        "SYN-00450",
+        "SYN-00469",
+        "SYN-00730",
+        "SYN-00745",
+        "SYN-00884",
+        "SYN-00890",
+        "SYN-00980",
+        "SYN-01020",
+        "SYN-01145",
+        "SYN-01365",
+        "SYN-01435",
+        "SYN-01450",
+        "SYN-01564",
+        "SYN-01643",
+        "SYN-01762",
+        "SYN-01825",
+        "SYN-02210",
+        "SYN-02228",
+        "SYN-02275",
+        "SYN-02298",
+        "SYN-02576",
+        "SYN-02894",
+        "SYN-02961",
+        "SYN-03344",
+        "SYN-03484"
+      ],
+      "text": "HbA1c between 6.5 and 11.0%."
+    },
+    "D_shifted_citation_offsets": {
+      "record_ids": [
+        "SYN-00391",
+        "SYN-00808",
+        "SYN-01189",
+        "SYN-01321",
+        "SYN-01554",
+        "SYN-01839",
+        "SYN-02322",
+        "SYN-02486",
+        "SYN-02525",
+        "SYN-02860",
+        "SYN-02895",
+        "SYN-02933",
+        "SYN-03065",
+        "SYN-03290",
+        "SYN-03405"
+      ],
+      "shift": 5
+    },
+    "E_no_prediction_eligible": {
+      "record_ids": [
+        "SYN-00102",
+        "SYN-00116",
+        "SYN-00231",
+        "SYN-00276",
+        "SYN-00306",
+        "SYN-00436",
+        "SYN-00558",
+        "SYN-00591",
+        "SYN-00656",
+        "SYN-00657",
+        "SYN-01053",
+        "SYN-01057",
+        "SYN-01203",
+        "SYN-01238",
+        "SYN-01244",
+        "SYN-01342",
+        "SYN-01553",
+        "SYN-01593",
+        "SYN-01618",
+        "SYN-01657",
+        "SYN-01721",
+        "SYN-02008",
+        "SYN-02041",
+        "SYN-02811",
+        "SYN-03005",
+        "SYN-03015",
+        "SYN-03034",
+        "SYN-03252",
+        "SYN-03324",
+        "SYN-03394"
+      ]
+    }
+  },
+  "seed": 2029
+}

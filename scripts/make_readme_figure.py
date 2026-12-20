@@ -1,11 +1,13 @@
-"""Draw the README figure from the committed planted-faults report.
+"""Draw the README figures from committed reports.
 
     pip install matplotlib
     python scripts/make_readme_figure.py
 
-Reads benchmarks/eligibility-screening-synthetic-v1/expected/planted_faults.report.json
-and writes docs/figures/planted_faults.png. Nothing is recomputed: the figure
-shows exactly what the published report says.
+  docs/figures/planted_faults.png     from the CKD pack's planted-faults report
+  docs/figures/t2d_template_fnr.png   from the diabetes pack's template report, drawn with
+                                      concordyn.reporting.plots (the figures users get)
+
+Nothing is recomputed: the figures show exactly what the published reports say.
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "benchmarks" / "eligibility-screening-synthetic-v1" / "expected" / "planted_faults.report.json"
 OUT = ROOT / "docs" / "figures" / "planted_faults.png"
+T2D_REPORT = ROOT / "benchmarks" / "eligibility-screening-t2d-synthetic-v1" / "expected" / "template.report.json"
+T2D_OUT = ROOT / "docs" / "figures" / "t2d_template_fnr.png"
 
 FOCAL = "#1F5FA8"   # the group where a fault was planted
 OTHER = "#6B6B6B"   # every other group
@@ -99,6 +103,17 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT)
     print(f"Wrote {OUT.relative_to(ROOT)}")
+
+    import sys
+
+    sys.path.insert(0, str(ROOT))
+    from concordyn.reporting.plots import plot_subgroups
+
+    t2d = json.loads(T2D_REPORT.read_bytes().decode("utf-8"))
+    fig = plot_subgroups(t2d, "fnr", columns=["obesity_flag", "ckd_diagnosis_flag", "sex"],
+                         title="Diabetes template screener: every eligible patient with obesity is missed")
+    fig.savefig(T2D_OUT, dpi=200, bbox_inches="tight", metadata={"Software": None})
+    print(f"Wrote {T2D_OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

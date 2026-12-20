@@ -28,9 +28,12 @@ These describe what any measurement of agreement can and cannot do. They will no
   candidate metric after 2.0.0.
 - The recorded pack (`protoscreen-agent-recorded-v1`) is one model (claude-haiku-4-5), recorded
   once, on synthetic patients and one task. Another model, day or setting can behave differently.
-- One final-answer reference pack (synthetic CKD eligibility). Heart-failure and diabetes packs,
-  and a pack from real ClinicalTrials.gov eligibility text, are planned.
-- No plots yet. Reports have the reliability table and equity tables; figures are planned.
+- Two final-answer reference packs (synthetic CKD and type 2 diabetes eligibility), both on the
+  same synthetic cohort. A heart-failure pack and a pack from real ClinicalTrials.gov eligibility
+  text are planned.
+- Figures are drawn with matplotlib, whose image files can differ slightly between versions and
+  systems. The numbers behind each figure are exact and tested; the images are not compared byte
+  for byte.
 - Exact-match citation checking only (no whitespace-tolerant or fuzzy matching).
 - No built-in run history or monitoring. Reports are files; Certivyn will add storage and trends.
 - Comparisons are reported with a count and a warning, not with a multiple-comparison correction.

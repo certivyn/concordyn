@@ -9,17 +9,18 @@
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
 
-**Status (December 20, 2026), v2.0.0a3:** Concordyn now scores agent runs step by step as well as
+**Status (December 20, 2026), v2.0.0a4:** Concordyn now scores agent runs step by step as well as
 final answers. It checks whether required checks came before each decision, whether facts stayed
 right, whether step quotes are real, and which steps were confidently wrong. Record schema 1.1 only
-adds optional fields; every v1.0 record gets exactly the same numbers. Three reference packs are
-built from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers,
-generated agent runs with planted faults, and **150 agent runs recorded from a real model**
-(claude-haiku-4-5). New in 2.0.0a3: `check_runs`, which checks a single live run with no gold
-label, and a [gate contract](docs/gate_contract.md) listing what a gate may rely on. There are 145
-tests, including checks that every planted fault is found exactly, and byte-for-byte checks of
-the reference reports that CI runs on Windows, macOS and Linux (Python 3.11–3.13). Before 2.0.0:
-plots and one more final-answer pack ([design](docs/v2_design.md)).
+adds optional fields; every v1.0 record gets exactly the same numbers. Four reference packs are
+built from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers
+on a CKD protocol and on a type 2 diabetes protocol, generated agent runs with planted faults, and
+**150 agent runs recorded from a real model** (claude-haiku-4-5). `check_runs` checks a single
+live run with no gold label, a [gate contract](docs/gate_contract.md) lists what a gate may rely
+on, and `--plots` draws the subgroup and calibration figures. There are 163 tests, including
+checks that every planted fault is found exactly, and byte-for-byte checks of the reference
+reports that CI runs on Windows, macOS and Linux (Python 3.11–3.13). Next: the 2.0.0 release
+([design](docs/v2_design.md)).
 
 Concordyn is the measurement layer for [Certivyn](https://github.com/efchea1/certivyn) (a platform for gating and improving clinical
 agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
@@ -92,6 +93,18 @@ The same run shows two things a reader should expect from real data:
   such as diabetes, because those columns overlap with sex in the data. This is why each report
   warns how many comparisons were made.
 
+A second pack, `eligibility-screening-t2d-synthetic-v1` (type 2 diabetes protocol, 258 eligible),
+plants faults on paths the CKD pack does not use. Concordyn again finds exactly what was planted:
+
+| Planted on purpose | Concordyn found |
+|---|---|
+| 12 of the 30 eligible patients aged 75+ missed (30 is exactly the minimum size) | 75+ FNR 12/30, compared, flagged as a clear gap (0.400 vs 0.000; CI 0.209 to 0.577) |
+| 20 eligible patients called ineligible at 0.98 confidence | 20 silent failures, all false negatives, same record IDs |
+| No answer for 30 eligible patients (an agent skipping hard cases) | coverage 3,470 / 3,500, with a warning |
+| Probabilities pushed toward 0.5 for Black ineligible patients | Black ECE 0.39 vs 0.08–0.09 for the other groups |
+| 30 fabricated quotes, 15 at shifted positions | 30 not found, 15 position mismatches |
+| (Only 23 eligible Black patients remain after the skips) | Black FNR reported but not compared |
+
 ## 4. The reference runs
 
 Pack: `eligibility-screening-synthetic-v1`, 3,500 synthetic patients (ProtoScreen generator, seed
@@ -108,6 +121,23 @@ The template row shows why calibration error alone is not enough. Its ECE is the
 three, yet 418 of its wrong answers were given at 0.88 confidence. Concordyn reports both.
 
 Full reports: `benchmarks/eligibility-screening-synthetic-v1/expected/*.report.json`.
+
+The type 2 diabetes pack (`eligibility-screening-t2d-synthetic-v1`) runs the same three ways:
+
+| Run | Accuracy | FNR | Silent failures | ECE (informative?) | What it shows |
+|---|---:|---:|---:|---|---|
+| `precise` | 1.000 | 0.000 (0/258) | 0 | 0.096 (no) | Matches gold. |
+| `template` | 0.957 | 0.562 (145/258) | 151 | 0.077 (yes) | Swaps "BMI 40 or more" for the obesity flag and "eGFR 45 or more" for "no CKD flag". It misses every eligible patient with obesity (BMI 30 to 39.9): 132 of 132, against 13 of 126 without. |
+| `planted_faults` | 0.991 | 0.140 (32/228) | 20 | 0.129 (yes) | Section 3. |
+
+Accuracy of 0.957 sounds good. The subgroup view shows who pays for it:
+
+![Diabetes template screener misses every eligible patient with obesity](docs/figures/t2d_template_fnr.png)
+
+*Template run, diabetes pack, 3,500 synthetic patients. False-negative rate (eligible patients
+missed) by subgroup, with 95% Wilson intervals; counts are missed / eligible in the group. Open
+dots are groups with fewer than 30 eligible patients (reported, not compared). Blue marks the two
+ends of a clear gap. Drawn with `concordyn.reporting.plots`, the same code that `--plots` uses.*
 
 ## 5. Agent runs: checks before acting, facts kept right
 
@@ -218,8 +248,15 @@ concordyn run eligibility-trajectory-synthetic-v1 planted_faults --md runs_repor
 concordyn verify-pack eligibility-screening-synthetic-v1  # check files against published checksums
 concordyn validate --records my_records.jsonl --config my_config.yaml
 concordyn evaluate --records my_records.jsonl --config my_config.yaml --source protocol=protocol.txt --md report.md
+concordyn run eligibility-screening-t2d-synthetic-v1 template --plots figures/     # report figures
+concordyn plot report.json --out figures/                 # figures from a saved JSON report
 concordyn serve                                           # MCP server over stdio
 ```
+
+Figures need matplotlib, which `.[dev]` includes; on its own: `pip install "concordyn[plots]"`.
+They show exactly what the report says (nothing is recomputed): each subgroup's rate with its
+interval, open dots for groups too small to compare, the two ends of a clear gap in blue, and a
+calibration diagram when probabilities were supplied.
 
 ## 7. Use your own data
 
@@ -359,17 +396,18 @@ concordyn/
   engine/       metrics: classification, equity, calibration, silent failures, citations, agreement,
                 agent runs (trajectory.py), live-run checks with no gold label (checks.py)
   packs/        benchmark pack loader and checksum verification
-  reporting/    Markdown renderer (JSON comes from the report model)
+  reporting/    Markdown renderer (JSON comes from the report model); figures (plots.py, optional)
   mcp_server/   FastMCP server
   cli.py        command line
-benchmarks/eligibility-screening-synthetic-v1/   final-answer pack, expected answers, golden reports
+benchmarks/eligibility-screening-synthetic-v1/   final-answer pack (CKD), expected answers, golden reports
+benchmarks/eligibility-screening-t2d-synthetic-v1/  final-answer pack (type 2 diabetes)
 benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answers, golden reports
 benchmarks/protoscreen-agent-recorded-v1/        150 real agent runs (built from recordings/)
 examples/bring_your_own_data/                    a second task, with several annotators per record
 docs/                                            schemas (v1.0, v1.1), metrics, v2 design, gate contract, packs, private use, limitations
 scripts/                                         pack builders and README figure (maintainers), schema export
 recordings/                                      recorded real agent runs (source of the recorded pack)
-tests/                                           145 tests; fixtures/v1.0 holds Concordyn 1.0's reports
+tests/                                           163 tests; fixtures/v1.0 holds Concordyn 1.0's reports
 ```
 
 ## 13. Relation to ProtoScreen and Certivyn
@@ -382,9 +420,8 @@ tests/                                           145 tests; fixtures/v1.0 holds 
 
 ## 14. Next
 
-Remaining for 2.0.0 ([design](docs/v2_design.md)):
-
-- **Plots and one more final-answer pack** (heart-failure or diabetes protocol).
+Remaining for 2.0.0 ([design](docs/v2_design.md)): release tidy-up (shorter README with the long
+tables moved to `docs/`, release notes, tag). Then: Concordyn on PyPI and a public demo.
 
 After that, the Measurement Gate (thresholds; allow / refine / human review) is built in
 [Certivyn](https://github.com/efchea1/certivyn), which installs Concordyn as a package and relies

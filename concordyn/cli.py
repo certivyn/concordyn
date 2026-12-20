@@ -5,6 +5,7 @@
     concordyn evaluate --records my_records.jsonl --config my_config.yaml --source protocol=protocol.txt
     concordyn validate --records my_records.jsonl --config my_config.yaml
     concordyn verify-pack eligibility-screening-synthetic-v1
+    concordyn plot report.json --out figures/   (figures from a saved report; needs concordyn[plots])
     concordyn serve                      (MCP server over stdio; needs concordyn[mcp])
 """
 
@@ -66,8 +67,23 @@ def _emit(report, args) -> None:
     if args.md:
         _write(Path(args.md), to_markdown(report))
         print(f"Wrote {args.md}")
-    if not args.json and not args.md:
+    if getattr(args, "plots", None):
+        _plots(report, args.plots)
+    if not args.json and not args.md and not getattr(args, "plots", None):
         print(to_markdown(report))
+
+
+def _plots(report, out_dir) -> None:
+    try:
+        from concordyn.reporting.plots import plot_report
+    except ImportError:
+        raise SystemExit('Plots need an extra package: pip install "concordyn[plots]"')
+    try:
+        paths = plot_report(report, Path(out_dir))
+    except ImportError as exc:
+        raise SystemExit(str(exc))
+    for path in paths:
+        print(f"Wrote {path}")
 
 
 def _print_input_error(exc: ConcordynInputError) -> int:
@@ -99,6 +115,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     p_run.add_argument("--config", type=Path, help="YAML/JSON settings that override the pack defaults")
     p_run.add_argument("--json")
     p_run.add_argument("--md")
+    p_run.add_argument("--plots", metavar="DIR", help="also write figures to DIR (needs concordyn[plots])")
 
     p_eval = sub.add_parser("evaluate", help="score your own records")
     p_eval.add_argument("--records", type=Path, required=True)
@@ -108,6 +125,7 @@ def main(argv: Optional[list[str]] = None) -> int:
                         choices=["synthetic", "deidentified", "institution_synthetic", "hybrid", "unspecified"])
     p_eval.add_argument("--json")
     p_eval.add_argument("--md")
+    p_eval.add_argument("--plots", metavar="DIR", help="also write figures to DIR (needs concordyn[plots])")
 
     p_val = sub.add_parser("validate", help="check records without scoring")
     p_val.add_argument("--records", type=Path, required=True)
@@ -116,6 +134,10 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     p_ver = sub.add_parser("verify-pack", help="check a pack against its checksums")
     p_ver.add_argument("pack", help="pack id or folder")
+
+    p_plot = sub.add_parser("plot", help="draw figures from a saved JSON report")
+    p_plot.add_argument("report", type=Path)
+    p_plot.add_argument("--out", required=True, metavar="DIR")
 
     sub.add_parser("serve", help="run the MCP server over stdio")
 
@@ -151,6 +173,12 @@ def main(argv: Optional[list[str]] = None) -> int:
             res = verify_pack(path)
             print(json.dumps(res.model_dump(mode="json"), indent=2))
             return 0 if res.ok else 1
+
+        if args.cmd == "plot":
+            from concordyn.schemas.report import EvaluationReport
+
+            _plots(EvaluationReport.model_validate_json(read_text(args.report)), args.out)
+            return 0
 
         if args.cmd == "serve":
             try:

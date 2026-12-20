@@ -55,6 +55,7 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
 | `engine/checks.py` | `check_runs`: live-run checks with no gold label (shares step logic with `trajectory.py`) |
 | `packs/` | Pack loader (`PackLoader`, `FilesystemLoader`) and checksums |
 | `reporting/markdown.py` | Markdown report |
+| `reporting/plots.py` | Figures from a report (optional, matplotlib); the numbers behind them come from plain functions |
 | `mcp_server/server.py` | MCP tools |
 | `cli.py` | Command line |
 

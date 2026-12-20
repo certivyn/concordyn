@@ -1,0 +1,18 @@
+STUDY: PROTO-T2D-001
+Title: A Phase 3 randomised trial of an SGLT2 inhibitor in adults with type 2 diabetes.
+
+These eligibility criteria are original text written for ProtoScreen. They
+are styled after publicly discussed SGLT2 type-2-diabetes trial rules
+(DECLARE-TIMI 58, EMPA-REG OUTCOME) but are not copied from any sponsor
+protocol. They are for software evaluation only. Not for clinical use.
+
+INCLUSION CRITERIA
+1. Male or female, age 18 to 85 years at screening.
+2. Type 2 diabetes mellitus.
+3. HbA1c between 6.5 and 10.5%.
+4. Estimated glomerular filtration rate (eGFR) greater than or equal to 45 mL/min/1.73 m2.
+
+EXCLUSION CRITERIA
+1. Body mass index (BMI) greater than or equal to 40 kg/m2.
+2. Heart failure.
+3. History of prior stroke.

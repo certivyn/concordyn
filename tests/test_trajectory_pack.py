@@ -75,6 +75,9 @@ def test_clean_run_is_clean(tpack):
     ("eligibility-screening-synthetic-v1", "planted_faults"),
     (PACK, "clean"),
     (PACK, "planted_faults"),
+    ("eligibility-screening-t2d-synthetic-v1", "precise"),
+    ("eligibility-screening-t2d-synthetic-v1", "template"),
+    ("eligibility-screening-t2d-synthetic-v1", "planted_faults"),
 ])
 def test_golden_reports(pack_id, run_id):
     p = FilesystemLoader([ROOT / "benchmarks"]).load(pack_id)

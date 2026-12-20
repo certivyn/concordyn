@@ -1,0 +1,39 @@
+pack_id: eligibility-screening-t2d-synthetic-v1
+name: Eligibility screening (synthetic, type 2 diabetes protocol)
+version: "1.0.0"
+schema_version: "1.0"
+description: >-
+  3,500 fully synthetic patients screened against an original type 2 diabetes SGLT2-style
+  eligibility protocol. Three runs: a precise rule-based screener that matches gold, a template
+  baseline that swaps "BMI 40 or more" for an obesity flag and "eGFR 45 or more" for "no CKD
+  flag", and a planted-faults run with known errors used to check that Concordyn finds exactly
+  what was planted.
+data_origin: synthetic
+gold_label_source: ProtoScreen labeling/gold_rules.py (deterministic rules written from the protocol text)
+gold_label_note: Gold labels are rule-based, not clinician-labelled. They describe the synthetic protocol, not real patients.
+generation_seed: 2029
+known_limitations:
+  - All patients are synthetic (ProtoScreen generator, seed 42). Results say nothing about real patients or real trials.
+  - Only 258 of 3,500 patients are eligible, so several subgroups are too small to compare on false-negative rate.
+  - The generator is race-blind, so race differences in this pack reflect the screener (or planted faults), not disease prevalence.
+  - The template run is a baseline designed to show a known failure, not a real commercial screener.
+gold_file: gold.jsonl
+runs:
+  precise:
+    file: runs/precise.jsonl
+    description: ProtoScreen rule-based extractor + precise screener. Agrees with gold on every record.
+  template:
+    file: runs/template.jsonl
+    description: ProtoScreen template baseline. Uses an obesity flag for "BMI 40 or more" and "no CKD flag" for "eGFR 45 or more".
+  planted_faults:
+    file: runs/planted_faults.jsonl
+    description: The precise run with known errors planted (see expected/planted_faults.json).
+sources:
+  t2d-sglt2-protocol: sources/type2_diabetes_sglt2.txt
+default_config:
+  task_type: binary
+  positive_label: eligible
+  subgroup_columns: [sex, race_ethnicity, age_band, obesity_flag, ckd_diagnosis_flag]
+  intersections:
+    - [sex, race_ethnicity]
+  min_denominator: 30
