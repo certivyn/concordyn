@@ -294,5 +294,7 @@ def trajectory_summary(
         persistence=per,
         step_citations=cit,
         step_silent_failures=sil,
-        errors=error_summary(with_steps),
+        # Errors are counted, not scored, so they cover every run with steps: a failure that
+        # left the run without an answer is exactly the kind worth seeing.
+        errors=error_summary([r for r in all_records if r.trajectory]),
     )

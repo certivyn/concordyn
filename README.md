@@ -14,7 +14,7 @@ final answers. It checks whether required checks came before each decision, whet
 right, whether step quotes are real, and which steps were confidently wrong. Record schema 1.1 only
 adds optional fields; every v1.0 record gets exactly the same numbers. Two reference packs are built
 from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers and
-agent runs. There are 100 tests, including checks that every planted fault in both packs is found
+agent runs. There are 108 tests, including checks that every planted fault in both packs is found
 exactly, and byte-for-byte checks of the reference reports that CI runs on Windows, macOS and Linux
 (Python 3.11–3.13). Before 2.0.0: recorded real agent runs, gate contract tests and plots
 ([design](docs/v2_design.md)).
@@ -314,7 +314,8 @@ benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answer
 examples/bring_your_own_data/                    a second task, with several annotators per record
 docs/                                            schemas (v1.0, v1.1), metrics, v2 design, packs, private use, limitations
 scripts/                                         pack builders and README figure (maintainers), schema export
-tests/                                           100 tests; fixtures/v1.0 holds Concordyn 1.0's reports
+recordings/                                      recorded real agent runs (source of the recorded pack)
+tests/                                           108 tests; fixtures/v1.0 holds Concordyn 1.0's reports
 ```
 
 ## 13. Relation to ProtoScreen and Certivyn
@@ -329,10 +330,14 @@ tests/                                           100 tests; fixtures/v1.0 holds 
 
 Remaining for 2.0.0 ([design](docs/v2_design.md)):
 
-- **Recorded agent runs:** ProtoScreen's `--agent` mode, recorded once and committed as a second
-  trajectory pack, so the metrics are shown on a real model's behaviour, still reproducibly.
-- **Gate contract tests:** a small example that calls the MCP tools, applies thresholds and returns
-  allow / refine / human review, proving the interface Certivyn will use.
+- **Recorded agent runs:** the tools are ready. `scripts/record_protoscreen_runs.py` runs
+  ProtoScreen's real `--agent` loop once and saves every turn, tool call, result, error and final
+  answer; `scripts/build_recorded_pack.py` turns that into the pack `protoscreen-agent-recorded-v1`.
+  The recording itself is next, so the metrics are shown on a real model's behaviour, still
+  reproducibly.
+- **Gate contract tests:** tests here that call the MCP tools the way a gate does. The Measurement
+  Gate itself (thresholds; allow / refine / human review) is being built in
+  [Certivyn](https://github.com/efchea1/certivyn), which installs Concordyn as a package.
 - **Plots and one more final-answer pack** (heart-failure or diabetes protocol).
 
 ## License and citation

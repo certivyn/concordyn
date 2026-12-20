@@ -130,7 +130,7 @@ Never-stated facts are counted, not scored.
 that doesn't match gold. A step can be both kinds; it is counted once in the total.
 
 **Errors.** Failed steps, runs with a failed step, and runs that still reached a decision after
-one. Counted, not scored.
+one. Counted, not scored, over every run with steps, including runs that ended without an answer.
 
 ## Determinism
 

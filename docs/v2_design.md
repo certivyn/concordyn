@@ -20,8 +20,8 @@ checked against definitions instead of the definitions being reverse-engineered 
 4. **Proven by planted faults.** Every new metric ships with a planted-fault pack and tests that it
    finds exactly what was planted.
 5. **No orchestration in Concordyn.** Concordyn measures and reports. Deciding what to do with the
-   numbers (allow, refine, send to a human) belongs to Certivyn. The small gate in this repository
-   is a test of the interface, not a feature.
+   numbers (allow, refine, send to a human) belongs to Certivyn. Concordyn only tests that its
+   interface keeps working for such a caller.
 
 ## 2. Schema 1.1: new optional fields
 
@@ -109,7 +109,9 @@ among confident steps, by kind (wrong decision / wrong fact), and by subgroup, w
 ### 3.5 Errors and recovery
 
 Counted, not scored: steps with an `error`, and how many runs reached a `decide` step after an
-error. This shows whether failures were handled or ignored.
+error. This shows whether failures were handled or ignored. Counted over every run with steps,
+including runs that ended without an answer (decided while building the recorded pack, where a
+failed tool call often ends the run).
 
 ## 4. Report: new `trajectory` section
 
@@ -136,8 +138,14 @@ changes meaning.
    Expected answers counted by the build script, independently of Concordyn.
 3. **Recorded real runs:** ProtoScreen's `--agent` mode, recorded once and committed as files, as a
    second trajectory pack. Scoring reads the files, so it stays reproducible.
-4. **Gate contract tests:** `examples/minimal_gate/` calls the MCP tools, applies thresholds from a
-   YAML file and returns allow / refine / human review with reasons; tests cover each outcome.
+   `scripts/record_protoscreen_runs.py` records (on the maintainer's machine, with their own API
+   key); `scripts/build_recorded_pack.py` turns the recordings into the pack
+   `protoscreen-agent-recorded-v1`.
+4. **Gate contract tests** (changed December 19, 2026, once Certivyn had its own repository):
+   Concordyn holds contract tests that call its MCP tools the way a gate does and fail if anything
+   a gate relies on changes. The Measurement Gate itself (thresholds, allow / refine / human
+   review) is built in [Certivyn](https://github.com/efchea1/certivyn) as its first component,
+   installing Concordyn as a package. Certivyn depends on Concordyn, never the reverse.
 
 ## 7. Decisions (confirmed December 19, 2026)
 
