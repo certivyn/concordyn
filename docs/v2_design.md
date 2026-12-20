@@ -146,7 +146,7 @@ changes meaning.
 4. **Gate contract tests** (changed December 19, 2026, once Certivyn had its own repository):
    Concordyn holds contract tests that call its MCP tools the way a gate does and fail if anything
    a gate relies on changes. The Measurement Gate itself (thresholds, allow / refine / human
-   review) is built in [Certivyn](https://github.com/efchea1/certivyn) as its first component,
+   review) is built in [Certivyn](https://github.com/certivyn/certivyn) as its first component,
    installing Concordyn as a package. Certivyn depends on Concordyn, never the reverse.
 
 ## 7. Decisions (confirmed December 19, 2026)

@@ -1,6 +1,6 @@
 # Gate contract
 
-What a gate (such as [Certivyn](https://github.com/efchea1/certivyn)'s Measurement Gate) may rely on
+What a gate (such as [Certivyn](https://github.com/certivyn/certivyn)'s Measurement Gate) may rely on
 when it calls Concordyn. Design: [v2_design.md](v2_design.md), section 8.
 
 Concordyn measures and reports. It applies **no thresholds** and never decides allow, refine or

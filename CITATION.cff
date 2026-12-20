@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use Concordyn, please cite it as below."
 title: "Concordyn: measuring agreement, equity, calibration, citation grounding and agent-run reliability for clinical AI agents"
-version: 2.0.1
+version: 2.0.2
 date-released: 2026-12-20
 license: Apache-2.0
-repository-code: "https://github.com/efchea1/concordyn"
+repository-code: "https://github.com/certivyn/concordyn"
 authors:
   - family-names: Chea
     given-names: Emmanuel Fle

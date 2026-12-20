@@ -1,6 +1,6 @@
 # eligibility-screening-t2d-synthetic-v1
 
-3,500 fully synthetic patients from [ProtoScreen](https://github.com/efchea1/protoscreen),
+3,500 fully synthetic patients from [ProtoScreen](https://github.com/certivyn/protoscreen),
 screened against its original type 2 diabetes SGLT2-style protocol. Gold labels come from
 ProtoScreen's rule-based gold rules. 258 patients are eligible.
 

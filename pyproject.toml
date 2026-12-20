@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "concordyn"
-version = "2.0.1"
+version = "2.0.2"
 description = "Measure how closely clinical AI agents agree with your reference answers, by subgroup, with honest confidence."
 readme = "README.md"
 license = "Apache-2.0"
@@ -33,10 +33,10 @@ dev = ["pytest>=8", "scikit-learn>=1.4", "fastmcp>=2.10", "matplotlib>=3.7"]
 concordyn = "concordyn.cli:main"
 
 [project.urls]
-Repository = "https://github.com/efchea1/concordyn"
-Documentation = "https://github.com/efchea1/concordyn/tree/main/docs"
-Changelog = "https://github.com/efchea1/concordyn/blob/main/CHANGELOG.md"
-Issues = "https://github.com/efchea1/concordyn/issues"
+Repository = "https://github.com/certivyn/concordyn"
+Documentation = "https://github.com/certivyn/concordyn/tree/main/docs"
+Changelog = "https://github.com/certivyn/concordyn/blob/main/CHANGELOG.md"
+Issues = "https://github.com/certivyn/concordyn/issues"
 
 # The four reference packs ship inside the package as `concordyn_benchmarks`, read straight from
 # benchmarks/, so `pip install concordyn` works offline. tests/test_packaging.py checks this list.

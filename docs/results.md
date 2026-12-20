@@ -1,7 +1,7 @@
 # Results
 
 Everything Concordyn reports on its reference packs, in full. The README has the summary.
-All packs are built from [ProtoScreen](https://github.com/efchea1/protoscreen)'s fully
+All packs are built from [ProtoScreen](https://github.com/certivyn/protoscreen)'s fully
 synthetic cohort; nothing here says anything about real patients.
 
 ## Proof that the measurements work: planted faults

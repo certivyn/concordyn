@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.2 (December 20, 2026)
+
+Housekeeping. No change to any metric, report field or pack record (two pack READMEs get the new
+ProtoScreen link, so their checksums change).
+
+- Concordyn, ProtoScreen and Certivyn moved to the [certivyn](https://github.com/certivyn) GitHub
+  organization. Every link now uses the new addresses (the old ones redirect).
+- PyPI badge in the README.
+- CI and publishing use the Node.js 24 versions of GitHub's actions (checkout v7, setup-python v7,
+  upload-artifact v7, download-artifact v8), which clears the Node.js 20 deprecation warning.
+
 ## 2.0.1 (December 20, 2026)
 
 First release on PyPI: `pip install concordyn`. No change to any metric or report field.
