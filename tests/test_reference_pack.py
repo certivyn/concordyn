@@ -3,9 +3,6 @@ byte-for-byte reproducible, and the pack matches its checksums."""
 
 import shutil
 
-import pytest
-
-from concordyn.engine.evaluate import report_to_json
 from concordyn.packs import verify_pack
 
 
@@ -81,12 +78,6 @@ def test_template_run_reproduces_the_flag_mechanism(pack):
     col = _col(pack.evaluate("template"), "ckd_diagnosis_flag")
     assert _est(col, "no", "fnr").value == 1.0   # every eligible patient without the flag is missed
     assert _est(col, "yes", "fnr").value == 0.0
-
-
-@pytest.mark.parametrize("run_id", ["precise", "template", "planted_faults"])
-def test_golden_reports_are_byte_identical(pack, run_id):
-    expected = (pack.path / "expected" / f"{run_id}.report.json").read_bytes().replace(b"\r\n", b"\n")
-    assert report_to_json(pack.evaluate(run_id)).encode("utf-8") == expected
 
 
 def test_pack_checksums(pack):

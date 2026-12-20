@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "concordyn_version": "1.0.0",
-    "schema_version": "1.0",
+    "concordyn_version": "2.0.0a1",
+    "schema_version": "1.1",
     "data_origin": "synthetic",
     "pack_id": "eligibility-screening-synthetic-v1",
     "pack_version": "1.0.0",
@@ -16,7 +16,7 @@
       "The template run is a baseline designed to show a known failure, not a real commercial screener."
     ],
     "input_sha256": "5b7402c027f516ced09dffc31b0b1071a1f82f54ca4808b470931808f4460c4b",
-    "config_sha256": "9e4031a3c2326490effb261cc48646b7696627b112d6f02f2c9bab447cc3ffc6"
+    "config_sha256": "e4ff86c4605bb5011dbc69db3004c020a254d88a3154a6b9226a3f276c6a584f"
   },
   "config": {
     "task_type": "binary",
@@ -41,6 +41,7 @@
     "calibration_bootstrap": 1000,
     "bootstrap_seed": 20261219,
     "silent_failure_threshold": 0.8,
+    "fact_abs_tolerance": 0.0,
     "max_listed_records": 50,
     "decimals": 6
   },
@@ -2660,7 +2661,12 @@
     "n_records_with_steps": 0,
     "n_steps": 0,
     "scored": false,
-    "note": "Trajectory steps are stored in schema 1.0 and scored from Concordyn v2."
+    "note": "Trajectory metrics are computed on scored records that include steps (schema 1.1).",
+    "verification": null,
+    "persistence": null,
+    "step_citations": null,
+    "step_silent_failures": null,
+    "errors": null
   },
   "warnings": [
     {

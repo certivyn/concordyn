@@ -14,7 +14,7 @@ from typing import Any, Optional
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
-from concordyn import __version__
+from concordyn import SCHEMA_VERSION, __version__
 from concordyn.engine.evaluate import evaluate
 from concordyn.engine.validation import ConcordynInputError, ValidationResult
 from concordyn.engine.validation import validate_records as _validate
@@ -26,7 +26,8 @@ from concordyn.schemas.report import EvaluationReport
 
 INSTRUCTIONS = (
     "Concordyn scores an agent's answers against gold labels: accuracy, subgroup gaps with "
-    "confidence intervals, calibration, silent failures (confident but wrong) and citation grounding. "
+    "confidence intervals, calibration, silent failures (confident but wrong) and citation grounding, "
+    "and, for agent runs, whether required checks came before each decision and whether facts stayed right. "
     "Results measure agreement with the supplied gold labels, not clinical truth. "
     "Call get_schemas first if you are building records; call validate_records before evaluate_predictions."
 )
@@ -73,6 +74,28 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
             raise _input_error(exc) from exc
 
     @mcp.tool
+    def evaluate_trajectories(
+        records: list[dict[str, Any]],
+        config: dict[str, Any],
+        sources: Optional[dict[str, str]] = None,
+        provenance: Optional[dict[str, Any]] = None,
+    ) -> EvaluationReport:
+        """Score agent runs step by step (schema 1.1). Like evaluate_predictions, but every record must
+        include `trajectory` steps. Step fields: step_id, action_type, tool_name, effect (read/none/decide/write),
+        label, facts, confidence, citation_spans, error. Gold may add required_before (checks that must come
+        before a decide or write step) and facts (correct values). Results are in report.trajectory."""
+        no_steps = [str(r.get("record_id")) for r in records if not r.get("trajectory")]
+        if no_steps:
+            raise ToolError(
+                f"{len(no_steps)} records have no trajectory steps (first: {no_steps[:5]}). "
+                "Use evaluate_predictions for final answers only."
+            )
+        try:
+            return evaluate(records, config, sources=sources, provenance=provenance)
+        except ConcordynInputError as exc:
+            raise _input_error(exc) from exc
+
+    @mcp.tool
     def validate_records(
         records: list[dict[str, Any]],
         config: Optional[dict[str, Any]] = None,
@@ -98,7 +121,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
     def get_schemas() -> dict[str, Any]:
         """JSON Schemas for one input record and for the evaluation settings."""
         return {
-            "schema_version": "1.0",
+            "schema_version": SCHEMA_VERSION,
             "EvalRecord": EvalRecord.model_json_schema(),
             "EvalConfig": EvalConfig.model_json_schema(),
         }

@@ -4,8 +4,8 @@ Concordyn reports agreement with the gold labels you supply. It does not
 establish clinical ground truth.
 """
 
-__version__ = "1.0.0"
-SCHEMA_VERSION = "1.0"
+__version__ = "2.0.0a1"
+SCHEMA_VERSION = "1.1"
 
 from concordyn.engine.evaluate import evaluate  # noqa: E402
 from concordyn.schemas.config import EvalConfig  # noqa: E402

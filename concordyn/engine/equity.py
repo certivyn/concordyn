@@ -28,6 +28,8 @@ def metric_counts(rows: list[Row], metric: str, positive: Optional[str]) -> tupl
     """(numerator, denominator) for one metric over some rows."""
     if metric == "accuracy":
         return sum(1 for r in rows if r.correct), len(rows)
+    if metric == "verification":
+        return sum(r.verif_k for r in rows), sum(r.verif_n for r in rows)
     assert positive is not None
     if metric in ("fnr", "recall"):
         pos = [r for r in rows if r.y_true == positive]

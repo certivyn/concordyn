@@ -148,8 +148,61 @@ def to_markdown(r: EvaluationReport) -> str:
             out.append(f"- Accuracy on unanimous records only: {_p(ga.unanimous_only.accuracy)}")
         out += [f"- {n}" for n in ga.notes] + [""]
 
-    if r.trajectory.n_steps:
-        out += ["## Trajectories", "", f"{r.trajectory.n_steps} steps in {r.trajectory.n_records_with_steps} records. {r.trajectory.note}", ""]
+    t = r.trajectory
+    if t.n_steps:
+        out += ["## Agent runs (trajectories)", "", f"{t.n_steps} steps in {t.n_records_with_steps} records. {t.note}", ""]
+        v = t.verification
+        if v is not None:
+            out += ["### Checks before acting", ""]
+            if v.measured:
+                out.append(f"Consequential steps (decide or write) with every required check done first: **{_p(v.rate)}**.")
+                if v.missing:
+                    out.append("Missing checks: " + "; ".join(f"{k}: {n}" for k, n in v.missing.items()) + ".")
+                if v.record_ids:
+                    out.append(f"Runs: {', '.join(v.record_ids)}" + (" (list truncated)" if v.truncated else ""))
+            else:
+                out.append(f"Not measured: {v.reason}")
+            out.append("")
+        p = t.persistence
+        if p is not None:
+            out += ["### Facts kept right", ""]
+            if p.measured:
+                out += [
+                    f"- Acquired facts never changed to a wrong value later: **{_p(p.persistence)}**",
+                    f"- Facts right at the moment of decision: **{_p(p.at_decision)}**",
+                    f"- Gold facts never stated by the agent: {p.n_never_stated} (not scored as wrong)",
+                    "",
+                    "| Fact | Gold | Acquired | Corrupted | Never stated | Right at decision |",
+                    "|---|---|---|---|---|---|",
+                ]
+                out += [f"| {k} | {s.gold} | {s.acquired} | {s.corrupted} | {s.never_stated} | "
+                        f"{s.correct_at_decision}/{s.stated_at_decision} |" for k, s in p.by_fact.items()]
+            else:
+                out.append(f"Not measured: {p.reason}")
+            out.append("")
+        c = t.step_citations
+        if c is not None:
+            out += ["### Step citations", ""]
+            if c.measured:
+                out.append(f"{c.n_spans} quotes on steps. Found in source: {_p(c.grounded)}. Exact position: {_p(c.exact)}. "
+                           + ", ".join(f"{k} {n}" for k, n in c.status_counts.items() if n) + ".")
+            else:
+                out.append(f"Not measured: {c.reason}")
+            out.append("")
+        s = t.step_silent_failures
+        if s is not None:
+            out += ["### Confident wrong steps", ""]
+            if s.measured:
+                out.append(f"Steps wrong at confidence ≥ {_f(s.threshold, 2)}: **{s.n_silent}** "
+                           f"({_p(s.rate_among_confident)} of confident steps). "
+                           + ", ".join(f"{k} {n}" for k, n in s.by_kind.items()) + ".")
+            else:
+                out.append(f"Not measured: {s.reason}")
+            out.append("")
+        e = t.errors
+        if e is not None and e.n_steps_with_error:
+            out += ["### Errors", "", f"{e.n_steps_with_error} failed steps in {e.n_runs_with_error} runs; "
+                    f"{e.n_runs_decided_after_error} runs still reached a decision afterwards.", ""]
 
     if r.warnings:
         out += ["## Warnings", ""] + [f"- **{w.code}**: {w.message}" for w in r.warnings] + [""]

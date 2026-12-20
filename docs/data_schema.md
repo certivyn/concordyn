@@ -1,7 +1,9 @@
-# Record schema (v1.0)
+# Record schema (v1.1)
 
-Machine-readable versions: [schemas/v1.0](schemas/v1.0). The schema is frozen: a test fails if the
-code changes it, and any change ships as a new schema version.
+Machine-readable versions: [schemas/v1.1](schemas/v1.1) (current) and [schemas/v1.0](schemas/v1.0)
+(Concordyn 1.0). Each published version is frozen: a test fails if the code drifts from it. Schema
+1.1 only **adds** optional fields, and a test checks that every v1.0 record still validates and
+gets exactly the same v1 numbers and input fingerprint.
 
 ## One record
 
@@ -47,12 +49,33 @@ Sources are supplied separately (`--source id=path` on the command line, or `sou
 Python). Text is read as UTF-8, and Windows line endings are turned into `\n` first, so positions
 match on every operating system.
 
-### `trajectory` items (stored in v1)
+### `trajectory` items (scored from Concordyn 2.0)
 
 `step_id` (required), `action_type` (required: `tool_call`, `llm_call`, `memory_read`,
 `memory_write`, `decision`, `interrupt`, `human_feedback`), and optional `timestamp`,
 `agent_or_node`, `tool_name`, `node_name`, `arguments`, `observation`, `confidence`,
 `citation_spans`, `state_snapshot`, `error`.
+
+Added in schema 1.1, all optional:
+
+| Field | Meaning |
+|---|---|
+| `effect` | `read` (gets information), `none` (internal work), `decide` (reaches a decision), `write` (changes something outside the agent). |
+| `label` | For `decide` steps: the decision reached, in the same labels as `gold.label`. |
+| `facts` | Facts the agent states or relies on at this step: name → text, number or true/false. |
+
+Steps are scored in the order given.
+
+### `gold` additions for agent runs (schema 1.1)
+
+| Field | Meaning |
+|---|---|
+| `required_before` | List of rules `{"action": <selector>, "requires": [<selector>, ...]}`: steps matching every `requires` selector must come before a `decide` or `write` step matching `action`. |
+| `facts` | The correct value of each fact: name → text, number or true/false. |
+
+A **selector** names steps by any of `tool_name`, `action_type`, `effect`, e.g.
+`{"tool_name": "screen_patient"}` or `{"effect": "decide"}`. All given parts must match. Selectors
+never use `step_id`, because step IDs differ from run to run.
 
 ## Settings
 
@@ -62,13 +85,14 @@ match on every operating system.
 | `positive_label` | none | Required for `binary`: the label that means "yes". |
 | `subgroup_columns` | all found | Which subgroup columns to analyse. |
 | `intersections` | none | Combined columns, e.g. `[[sex, race_ethnicity]]`. |
-| `equity_metrics` | `fnr, fpr, accuracy` | Also `recall`, `precision`. Multiclass: `accuracy`. |
+| `equity_metrics` | `fnr, fpr, accuracy` (+ `verification` when runs carry rules) | Also `recall`, `precision`. Multiclass: `accuracy`, `verification`. |
 | `min_denominator` | 30 | Minimum count of each metric's own denominator before a group is compared. |
 | `ci_level` | 0.95 | Interval level. |
 | `calibration_bins` | 10 | Equal-width bins for ECE. |
 | `calibration_bootstrap` | 1000 | Resamples for the ECE interval (0 = off). |
 | `bootstrap_seed` | 20261219 | Fixed, so reports are reproducible. |
-| `silent_failure_threshold` | 0.8 | A wrong answer at or above this confidence is a silent failure. |
+| `silent_failure_threshold` | 0.8 | A wrong answer (or step) at or above this confidence is a silent failure. |
+| `fact_abs_tolerance` | 0 | Schema 1.1: a number stated by the agent matches a gold fact when within this distance. |
 | `max_listed_records` | 50 | Cap on record IDs listed in a report. |
 | `decimals` | 6 | Rounding of every reported number. |
 

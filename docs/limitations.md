@@ -18,9 +18,12 @@ These describe what any measurement of agreement can and cannot do. They will no
 
 ## Current (v1), planned to shrink
 
-- Final answers only. Agent trajectories are stored but not yet scored (v2).
-- One reference pack (synthetic CKD eligibility). Heart-failure and diabetes packs, and a pack from
-  real ClinicalTrials.gov eligibility text, are planned.
+- Trajectory metrics follow the gold you write: a missing required check or fact is not measured,
+  and checks are judged by what the run shows, not by the agent's own claims.
+- The trajectory pack is generated, not recorded from a real model. Recorded ProtoScreen agent
+  runs are planned as a second trajectory pack.
+- One final-answer reference pack (synthetic CKD eligibility). Heart-failure and diabetes packs,
+  and a pack from real ClinicalTrials.gov eligibility text, are planned.
 - No plots yet. Reports have the reliability table and equity tables; figures are planned.
 - Exact-match citation checking only (no whitespace-tolerant or fuzzy matching).
 - No built-in run history or monitoring. Reports are files; Certivyn will add storage and trends.

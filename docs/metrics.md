@@ -101,6 +101,37 @@ Uses records with two or more `gold.annotations`.
 - **Unanimous only:** the overall metrics recomputed on records where every annotator agreed. A
   big change from the overall numbers means the agent's score depends on disputed labels.
 
+## Agent runs (trajectories, schema 1.1)
+
+Computed on scored records that include `trajectory` steps. Each metric needs its own gold
+information; without it the metric is reported as **not measured**, never as a failure. The
+reasoning behind each definition is in [v2_design.md](v2_design.md).
+
+**Checks before acting (action verification).** A *consequential step* has `effect` `decide` or
+`write`. For each one matched by a `gold.required_before` rule, it is *verified* when every
+`requires` selector matches an earlier step in the same run that has no `error`.
+Rate = verified ÷ covered consequential steps, with a Wilson interval. Missing checks are counted
+by selector. The metric also enters subgroup equity as `verification` (denominator: covered
+steps in the group, under the usual minimum).
+
+**Facts kept right (information persistence).** For each fact in `gold.facts`, the values the
+agent states in step `facts` are followed in order. True/false match only true/false; numbers
+match within `fact_abs_tolerance` (default 0); text matches ignoring case and outer spaces;
+different kinds never match. *Acquired* = some step states the right value. *Corrupted* = a later
+step then states a wrong one. Persistence = acquired and never corrupted ÷ acquired. *Right at
+decision* = facts whose latest value at the last `decide` step is right ÷ facts stated by then.
+Never-stated facts are counted, not scored.
+
+**Step citations.** Every quote on a step gets the five v1 statuses, reported overall and by
+`action_type`.
+
+**Confident wrong steps (step-level silent failures).** A step with confidence ≥
+`silent_failure_threshold` that is a `decide` step with the wrong `label`, or that states a fact
+that doesn't match gold. A step can be both kinds; it is counted once in the total.
+
+**Errors.** Failed steps, runs with a failed step, and runs that still reached a decision after
+one. Counted, not scored.
+
 ## Determinism
 
 The core uses only the Python standard library for arithmetic (`math.fsum`, `statistics`,

@@ -1,0 +1,31 @@
+pack_id: eligibility-trajectory-synthetic-v1
+name: Eligibility screening agent runs (synthetic, CKD protocol)
+version: "1.0.0"
+schema_version: "1.1"
+description: >-
+  500 synthetic five-step agent runs over patients from eligibility-screening-synthetic-v1.
+  Gold says which checks must come before a decision or a write, and which facts the agent must
+  get right. Two runs: clean (no faults) and planted_faults (known step-level faults).
+data_origin: synthetic
+gold_label_source: Gold labels and facts from eligibility-screening-synthetic-v1 (ProtoScreen rules); required checks written for this pack.
+gold_label_note: The runs are generated, not produced by a real agent. They test that Concordyn's trajectory metrics find known faults.
+generation_seed: 2027
+known_limitations:
+  - All patients are synthetic (ProtoScreen generator, seed 42) and the agent runs are generated, not recorded from a real model.
+  - The planted faults are simple and well separated; real agent failures are messier and overlap.
+  - Required checks were written for this pack; a real deployment defines its own.
+gold_file: gold.jsonl
+runs:
+  clean:
+    file: runs/clean.jsonl
+    description: Five-step runs that follow every rule and keep every fact right.
+  planted_faults:
+    file: runs/planted_faults.jsonl
+    description: The clean runs with known faults planted (see expected/planted_faults.json).
+sources:
+  ckd-sglt2-protocol: sources/ckd_sglt2_protocol.txt
+default_config:
+  task_type: binary
+  positive_label: eligible
+  subgroup_columns: [sex, race_ethnicity, age_band, diabetes, ckd_diagnosis_flag]
+  min_denominator: 30

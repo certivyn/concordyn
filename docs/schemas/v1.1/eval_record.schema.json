@@ -1,0 +1,561 @@
+{
+  "$defs": {
+    "CitationSpan": {
+      "additionalProperties": false,
+      "description": "A piece of source text the agent cited as evidence.\n\n`start`/`end` are character offsets into the source text (end is\nexclusive, like Python slicing). Give both or neither.",
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "CitationSpan",
+      "type": "object"
+    },
+    "GoldLabel": {
+      "additionalProperties": false,
+      "description": "The reference answer. Optional `annotations` hold individual raters' labels.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Labels from individual annotators, if more than one person labelled this record.",
+          "title": "Annotations"
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema 1.1: the correct value of each fact the agent should get right.",
+          "title": "Facts"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "required_before": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/RequiredBefore"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema 1.1: checks that must happen before a consequential step (decide or write).",
+          "title": "Required Before"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "GoldLabel",
+      "type": "object"
+    },
+    "Prediction": {
+      "additionalProperties": false,
+      "description": "What the agent decided for one record.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The agent's confidence in the label it chose.",
+          "title": "Confidence"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "p_positive": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Binary tasks: the agent's probability that the positive label is correct.",
+          "title": "P Positive"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Prediction",
+      "type": "object"
+    },
+    "RequiredBefore": {
+      "additionalProperties": false,
+      "description": "Steps matching every `requires` selector must come before a step matching `action` (schema 1.1).",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/StepSelector"
+        },
+        "requires": {
+          "items": {
+            "$ref": "#/$defs/StepSelector"
+          },
+          "minItems": 1,
+          "title": "Requires",
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "requires"
+      ],
+      "title": "RequiredBefore",
+      "type": "object"
+    },
+    "StepSelector": {
+      "additionalProperties": false,
+      "description": "Names steps by what they are, never by position or step_id (schema 1.1).",
+      "properties": {
+        "action_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "tool_call",
+                "llm_call",
+                "memory_read",
+                "memory_write",
+                "decision",
+                "interrupt",
+                "human_feedback"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Type"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "read",
+                "none",
+                "decide",
+                "write"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effect"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        }
+      },
+      "title": "StepSelector",
+      "type": "object"
+    },
+    "TrajectoryStep": {
+      "additionalProperties": false,
+      "description": "One step of an agent run. Scored from Concordyn 2.0 (schema 1.1 adds effect, label, facts).",
+      "properties": {
+        "action_type": {
+          "enum": [
+            "tool_call",
+            "llm_call",
+            "memory_read",
+            "memory_write",
+            "decision",
+            "interrupt",
+            "human_feedback"
+          ],
+          "title": "Action Type",
+          "type": "string"
+        },
+        "agent_or_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Or Node"
+        },
+        "arguments": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arguments"
+        },
+        "citation_spans": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CitationSpan"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Citation Spans"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "read",
+                "none",
+                "decide",
+                "write"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema 1.1: read (gets information), none (internal), decide (reaches a decision), write (changes something outside the agent).",
+          "title": "Effect"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "facts": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema 1.1: facts the agent states or relies on at this step.",
+          "title": "Facts"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Schema 1.1: the decision reached, for decide steps.",
+          "title": "Label"
+        },
+        "node_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Name"
+        },
+        "observation": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        },
+        "state_snapshot": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State Snapshot"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        }
+      },
+      "required": [
+        "step_id",
+        "action_type"
+      ],
+      "title": "TrajectoryStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One case to evaluate.",
+  "properties": {
+    "citation_spans": {
+      "items": {
+        "$ref": "#/$defs/CitationSpan"
+      },
+      "title": "Citation Spans",
+      "type": "array"
+    },
+    "final_output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Prediction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The agent's answer. Missing means the agent gave no answer (counts against coverage)."
+    },
+    "gold": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GoldLabel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The reference answer. Records without gold are excluded from scoring, with a warning."
+    },
+    "input": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input"
+    },
+    "record_id": {
+      "minLength": 1,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "subgroup_fields": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Subgroup Fields",
+      "type": "object"
+    },
+    "trajectory": {
+      "items": {
+        "$ref": "#/$defs/TrajectoryStep"
+      },
+      "title": "Trajectory",
+      "type": "array"
+    }
+  },
+  "required": [
+    "record_id"
+  ],
+  "title": "EvalRecord",
+  "type": "object"
+}

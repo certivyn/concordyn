@@ -9,11 +9,15 @@
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
 
-**Status (December 19, 2026), v1.0.0:** the scoring engine, a frozen record schema (v1.0), one
-reference benchmark pack built from [ProtoScreen](https://github.com/efchea1/protoscreen), a
-command-line tool and an MCP server are in place. 66 tests, including a check that every fault
-planted in the reference pack is found exactly, and a byte-for-byte check of the reference reports
-that CI runs on Windows, macOS and Linux (Python 3.11–3.13).
+**Status (December 19, 2026), v2.0.0a1:** Concordyn now scores agent runs step by step as well as
+final answers. It checks whether required checks came before each decision, whether facts stayed
+right, whether step quotes are real, and which steps were confidently wrong. Record schema 1.1 only
+adds optional fields; every v1.0 record gets exactly the same numbers. Two reference packs are built
+from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers and
+agent runs. There are 100 tests, including checks that every planted fault in both packs is found
+exactly, and byte-for-byte checks of the reference reports that CI runs on Windows, macOS and Linux
+(Python 3.11–3.13). Before 2.0.0: recorded real agent runs, gate contract tests and plots
+([design](docs/v2_design.md)).
 
 Concordyn is the measurement layer for Certivyn (a platform for gating and improving clinical
 agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
@@ -49,6 +53,7 @@ is not informative.
 | Silent failures | Wrong answers given with high confidence (default ≥ 0.8), by type and by subgroup, with record IDs. |
 | Citation grounding | Whether each quoted span exists in the source, and whether its position is right. |
 | Gold-label agreement | When several people labelled each record: how much they agreed (Fleiss' kappa), and the agent's score on the records they all agreed on. |
+| Agent runs | For step-by-step runs: whether required checks came before each decision or action, whether facts stayed right through to the decision, whether quotes on steps are real, which steps were confidently wrong, and runs that kept going after an error. |
 | Provenance | Concordyn and schema versions, data origin, gold-label source, SHA-256 fingerprints of the inputs and settings, and the limitations that apply to this run. |
 
 Every report comes as JSON (for machines and the Certivyn gate) and Markdown (for people).
@@ -102,7 +107,36 @@ three, yet 418 of its wrong answers were given at 0.88 confidence. Concordyn rep
 
 Full reports: `benchmarks/eligibility-screening-synthetic-v1/expected/*.report.json`.
 
-## 5. Quick start
+## 5. Agent runs: checks before acting, facts kept right
+
+Final answers can be right for the wrong reasons. From v2, Concordyn also scores the *steps* of an
+agent run, against what the gold says the run should have done:
+
+- **Checks before acting:** did every required check happen, without failing, before each decision
+  or action? This is compared across subgroups too, to catch an agent that skips checks more often
+  for some patients.
+- **Facts kept right:** once the agent got a fact right (an eGFR value, say), did it stay right? And
+  which facts were right *at the moment it decided*?
+- **Step quotes, confident wrong steps, errors:** the v1 checks applied to each step, plus runs that
+  carried on after a failed step.
+
+The pack `eligibility-trajectory-synthetic-v1` has 500 five-step runs: read the record, extract
+the criteria, screen, decide, record. It has a clean run and a run with planted faults, and the
+expected answers were counted by the build script:
+
+| Planted on purpose | Expected | Concordyn found |
+|---|---|---|
+| 30 runs decided without screening (24 of them age 75+), 10 decided after screening failed | 960 of 1,000 consequential steps verified; "screen_patient" missing 40 times | 960 / 1,000; 40 |
+| Skipping concentrated in age 75+ | 75+ lowest: 68 of 92 steps verified | 68 / 92 (0.74 vs 0.99 for ages 50–64), flagged as a clear gap |
+| A wrong eGFR stated at the decision step in 25 runs | 25 facts corrupted; 1,975 of 2,000 facts right at decision | 25; 1,975 / 2,000; all 25 in eGFR |
+| 20 fabricated quotes on the extraction step | 20 not found | 20 |
+| 15 wrong decisions at 0.95 confidence, plus the wrong-eGFR steps given at ≥ 0.8 | 38 confident wrong steps (15 wrong decisions, 23 wrong facts) | 38 (15, 23) |
+| 10 runs that decided after a failed step | 10 | 10, with a warning |
+
+The clean run scores 1.000 on every check, with no confident wrong steps. These runs are generated,
+not recorded from a real model; recorded ProtoScreen agent runs are next.
+
+## 6. Quick start
 
 **Windows (PowerShell):**
 
@@ -131,13 +165,14 @@ Other commands:
 
 ```bash
 concordyn list                                            # packs and their runs
+concordyn run eligibility-trajectory-synthetic-v1 planted_faults --md runs_report.md   # agent runs
 concordyn verify-pack eligibility-screening-synthetic-v1  # check files against published checksums
 concordyn validate --records my_records.jsonl --config my_config.yaml
 concordyn evaluate --records my_records.jsonl --config my_config.yaml --source protocol=protocol.txt --md report.md
 concordyn serve                                           # MCP server over stdio
 ```
 
-## 6. Use your own data
+## 7. Use your own data
 
 Each record is one case: the agent's answer, the gold answer, the subgroups, and any quotes the
 agent gave as evidence. One record per line in a `.jsonl` file:
@@ -159,7 +194,7 @@ Settings (`my_config.yaml`):
 positive_label: eligible      # required for yes/no tasks
 subgroup_columns: [sex, race_ethnicity, site]
 intersections: [[sex, race_ethnicity]]
-min_denominator: 30           # see section 7
+min_denominator: 30           # see section 8
 ```
 
 From Python:
@@ -174,14 +209,30 @@ print(report.overall.fnr.value, report.silent_failures.n_silent)
 open("report.md", "w", encoding="utf-8").write(to_markdown(report))
 ```
 
+For agent runs, add `trajectory` steps, and say in `gold` what must happen before a decision and
+which facts must be right:
+
+```json
+{"record_id": "PT-0001",
+ "final_output": {"label": "eligible", "p_positive": 0.93},
+ "gold": {"label": "eligible",
+          "required_before": [{"action": {"effect": "decide"}, "requires": [{"tool_name": "screen_patient"}]}],
+          "facts": {"egfr": 52.3, "diabetes": true}},
+ "trajectory": [
+   {"step_id": "s1", "action_type": "tool_call", "tool_name": "get_patient_record", "effect": "read",
+    "facts": {"egfr": 52.3, "diabetes": true}},
+   {"step_id": "s2", "action_type": "tool_call", "tool_name": "screen_patient", "effect": "none"},
+   {"step_id": "s3", "action_type": "decision", "effect": "decide", "label": "eligible", "confidence": 0.93}]}
+```
+
 Full field list: [docs/data_schema.md](docs/data_schema.md). Every metric's definition:
 [docs/metrics.md](docs/metrics.md). A worked example on a different task:
 [examples/bring_your_own_data](examples/bring_your_own_data). Running on private data inside an
 institution: [docs/private_deployment.md](docs/private_deployment.md).
 
-## 7. How Concordyn narrows the usual limits of evaluation
+## 8. How Concordyn narrows the usual limits of evaluation
 
-Some limits are permanent (section 9). These are the ones a measurement tool *can* do something
+Some limits are permanent (section 10). These are the ones a measurement tool *can* do something
 about:
 
 | Common problem | What Concordyn does |
@@ -196,10 +247,12 @@ about:
 | Questionable gold labels | With several annotators per record, Concordyn reports their agreement and recomputes the agent's score on undisputed records only. |
 | Agents that skip hard cases | Coverage is reported, with a warning whenever any case went unanswered. |
 | "Works on my machine" | The core needs only Pydantic and PyYAML, and uses plain-Python statistics. CI checks byte-identical reports on Windows, macOS and Linux with Python 3.11–3.13. Packs carry SHA-256 checksums that also hold across Windows line endings. |
-| Schemas changing under users | The v1.0 schema is published in [docs/schemas/v1.0](docs/schemas/v1.0), and a test fails if the code drifts from it. |
-| Future trajectory scoring breaking v1 users | v1 records already accept agent `trajectory` steps (stored, not yet scored), so v2 adds scoring without changing the format. |
+| Schemas changing under users | Each published schema ([v1.0](docs/schemas/v1.0), [v1.1](docs/schemas/v1.1)) is frozen by a test. Schema 1.1 only adds optional fields, and a test checks that every v1.0 record gets exactly the numbers and input fingerprint Concordyn 1.0 gave it. |
+| Right answers reached the wrong way | Agent runs are scored step by step: required checks before each decision, facts kept right, quotes on steps, confident wrong steps. |
+| An agent that cuts corners for some patients | "Checks before acting" is compared across subgroups under the same minimum-count rule. |
+| Scoring an agent's own claims | Checks are judged by the steps the run shows, not by what the agent says it checked. |
 
-## 8. What broke while building it, and the fix
+## 9. What broke while building it, and the fix
 
 | Problem | How it showed up | Fix |
 |---|---|---|
@@ -209,21 +262,23 @@ about:
 | Windows line endings would break things | A Windows checkout can turn `\n` into `\r\n`, which changes file checksums and shifts every citation position by one character per line. | `.gitattributes` keeps `\n`, and the reader and checksum code also turn `\r\n` into `\n`. A test copies the pack with Windows line endings and checks that it still verifies. |
 | The schema check would fail for no reason | Comparing the exact JSON Schema text would fail on a newer Pydantic that formats schemas slightly differently. | The test compares the contract (field names, required fields, allowed values). A separate check confirms that renaming a field is still caught. |
 | MCP tests could hide CLI tests | The tests skip themselves when FastMCP is missing. Because they shared a file with the CLI tests, those would have been skipped too. | Separate test files, so the CLI tests always run. |
+| v2 changed the fingerprint of v1 data | The compatibility test found that v1 records got a new input fingerprint in v2, because the new empty schema 1.1 fields were included in the hash. The numbers were identical, but the fingerprint no longer identified the same input. | Empty new-in-1.1 fields are left out of the hash, so v1.0 data keeps exactly the fingerprint Concordyn 1.0 gave it. A test checks this against the 1.0 reports. |
 | The pack README could break the pack | Adding a README after writing checksums made the pack fail verification, and a rebuild would have deleted it. | The build script writes the README too. Two rebuilds from scratch give identical files. |
 
-## 9. What Concordyn does not do
+## 10. What Concordyn does not do
 
 - It does not establish clinical ground truth. It measures agreement with *your* gold labels.
 - It cannot fix biased gold labels. Annotator agreement shows disagreement, not shared bias.
 - It cannot measure equity on fields you don't supply, or on groups too small to compare.
 - Citation grounding checks that a quote exists in the source, not that it supports the decision.
 - It does not replace clinical validation, regulatory review, or human oversight.
-- v1 scores final answers only. Step-by-step agent trajectories are stored but scored from v2.
+- Step metrics follow the gold you write. A check or fact the gold doesn't name is not measured.
+- The trajectory pack is generated, not recorded from a real model (recorded runs are next).
 - This repository contains synthetic data only. Results here say nothing about real patients.
 
 More detail: [docs/limitations.md](docs/limitations.md).
 
-## 10. MCP server
+## 11. MCP server
 
 Agents, pipelines and Certivyn's Measurement Gate can call Concordyn directly:
 
@@ -232,8 +287,9 @@ pip install -e ".[mcp]"
 concordyn serve
 ```
 
-Tools: `list_available_benchmarks`, `run_benchmark`, `evaluate_predictions`, `validate_records`,
-`verify_benchmark`, `render_report_markdown`, `get_schemas`. Inputs and outputs are typed, and
+Tools: `list_available_benchmarks`, `run_benchmark`, `evaluate_predictions`,
+`evaluate_trajectories`, `validate_records`, `verify_benchmark`, `render_report_markdown`,
+`get_schemas`. Inputs and outputs are typed, and
 input errors come back with the field path and a hint for every problem.
 
 Example client configuration:
@@ -242,24 +298,26 @@ Example client configuration:
 { "mcpServers": { "concordyn": { "command": "concordyn", "args": ["serve"] } } }
 ```
 
-## 11. Repository layout
+## 12. Repository layout
 
 ```
 concordyn/
   schemas/      record, settings and report models (Pydantic v2)
-  engine/       metrics: classification, equity, calibration, silent failures, citations, agreement
+  engine/       metrics: classification, equity, calibration, silent failures, citations, agreement,
+                agent runs (trajectory.py)
   packs/        benchmark pack loader and checksum verification
   reporting/    Markdown renderer (JSON comes from the report model)
   mcp_server/   FastMCP server
   cli.py        command line
-benchmarks/eligibility-screening-synthetic-v1/   reference pack, expected answers, golden reports
+benchmarks/eligibility-screening-synthetic-v1/   final-answer pack, expected answers, golden reports
+benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answers, golden reports
 examples/bring_your_own_data/                    a second task, with several annotators per record
-docs/                                            schema, metrics, packs, private use, limitations, figures
-scripts/                                         pack builder and README figure (maintainers), schema export
-tests/                                           66 tests
+docs/                                            schemas (v1.0, v1.1), metrics, v2 design, packs, private use, limitations
+scripts/                                         pack builders and README figure (maintainers), schema export
+tests/                                           100 tests; fixtures/v1.0 holds Concordyn 1.0's reports
 ```
 
-## 12. Relation to ProtoScreen and Certivyn
+## 13. Relation to ProtoScreen and Certivyn
 
 - **[ProtoScreen](https://github.com/efchea1/protoscreen)** built and evaluated one eligibility-screening pipeline. Its hold-out set stays
   frozen. Concordyn takes its evaluation ideas, generalises them to any labelled task, and uses
@@ -267,12 +325,15 @@ tests/                                           66 tests
 - **Certivyn** (planned) will call Concordyn through MCP to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
-## 13. Next
+## 14. Next
 
-- **v1.1:** reliability and equity plots; reference packs for the heart-failure and diabetes
-  protocols; a pack built from real ClinicalTrials.gov eligibility text.
-- **v2:** trajectory scoring (did the agent verify before acting, did it carry facts forward
-  correctly, are step-level citations grounded), and contract tests with a minimal Certivyn gate.
+Remaining for 2.0.0 ([design](docs/v2_design.md)):
+
+- **Recorded agent runs:** ProtoScreen's `--agent` mode, recorded once and committed as a second
+  trajectory pack, so the metrics are shown on a real model's behaviour, still reproducibly.
+- **Gate contract tests:** a small example that calls the MCP tools, applies thresholds and returns
+  allow / refine / human review, proving the interface Certivyn will use.
+- **Plots and one more final-answer pack** (heart-failure or diabetes protocol).
 
 ## License and citation
 

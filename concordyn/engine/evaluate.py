@@ -14,6 +14,7 @@ from concordyn.engine.equity import equity_report
 from concordyn.engine.rows import resolve_row
 from concordyn.engine.silent import silent_failure_report
 from concordyn.engine.stats import Rounder, z_for
+from concordyn.engine.trajectory import trajectory_summary, verify_record
 from concordyn.engine.validation import ConcordynInputError, Issue, ValidationResult, parse_records
 from concordyn.schemas.config import EvalConfig
 from concordyn.schemas.records import EvalRecord
@@ -23,7 +24,6 @@ from concordyn.schemas.report import (
     EvaluationReport,
     Provenance,
     ReportWarning,
-    TrajectorySummary,
 )
 
 
@@ -32,8 +32,21 @@ def _sha256(obj: Any) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+# Fields added in schema 1.1. When empty they are left out of the fingerprint, so data
+# written for schema 1.0 keeps exactly the fingerprint Concordyn 1.0 gave it.
+NEW_IN_1_1 = frozenset({"effect", "label", "facts", "required_before"})
+
+
+def _drop_empty_new(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {k: _drop_empty_new(v) for k, v in obj.items() if not (k in NEW_IN_1_1 and v is None)}
+    if isinstance(obj, list):
+        return [_drop_empty_new(v) for v in obj]
+    return obj
+
+
 def input_fingerprint(records: list[EvalRecord], sources: dict[str, str]) -> str:
-    recs = sorted((r.model_dump(mode="json") for r in records), key=lambda d: d["record_id"])
+    recs = sorted((_drop_empty_new(r.model_dump(mode="json")) for r in records), key=lambda d: d["record_id"])
     return _sha256({"records": recs, "sources": dict(sorted(sources.items()))})
 
 
@@ -89,7 +102,12 @@ def evaluate(
                      "the metrics, so an agent that skips hard cases can look better than it is; check coverage."),
         ))
 
-    rows = [resolve_row(r, cfg.task_type, positive) for r in scored]
+    vcounts = {r.record_id: verify_record(r) for r in scored}
+    rows = [
+        resolve_row(r, cfg.task_type, positive,
+                    (vcounts[r.record_id].verified, vcounts[r.record_id].covered) if vcounts[r.record_id] else None)
+        for r in scored
+    ]
     yt = [x.y_true for x in rows]
     yp = [x.y_pred for x in rows]
     overall = (binary_metrics(yt, yp, positive, rnd, z) if cfg.task_type == "binary"  # type: ignore[arg-type]
@@ -98,7 +116,7 @@ def evaluate(
     columns = list(cfg.subgroup_columns) if cfg.subgroup_columns is not None else sorted(
         set().union(*(r.subgroup_fields.keys() for r in scored))
     )
-    metrics = cfg.resolved_equity_metrics()
+    metrics = cfg.resolved_equity_metrics(has_verification=any(v is not None for v in vcounts.values()))
     equity = equity_report(rows, columns, cfg.intersections, metrics, positive, cfg.min_denominator, rnd, z)
     if equity.n_comparisons:
         warnings.append(ReportWarning(
@@ -130,19 +148,37 @@ def evaluate(
 
     citations = citation_report(scored, sources, cfg.max_listed_records, rnd, z)
     if citations.n_spans == 0:
-        warnings.append(ReportWarning(code="no_citations",
-                                      message="No citations were supplied; citation grounding was not measured (this is not scored as a failure)."))
+        if any(s.citation_spans for r in scored for s in r.trajectory):
+            warnings.append(ReportWarning(code="no_record_citations",
+                                          message="No record-level citations; step-level citations are reported under trajectory."))
+        else:
+            warnings.append(ReportWarning(code="no_citations",
+                                          message="No citations were supplied; citation grounding was not measured (this is not scored as a failure)."))
     elif citations.status_counts["unverifiable"]:
         warnings.append(ReportWarning(code="unverifiable_citations",
                                       message=f"{citations.status_counts['unverifiable']} citations had no source text to check against."))
 
     agreement = agreement_report(scored, rows, cfg.task_type, positive, rnd, z)
 
-    n_steps = sum(len(r.trajectory) for r in recs)
-    n_traj = sum(1 for r in recs if r.trajectory)
-    if n_steps:
-        warnings.append(ReportWarning(code="trajectory_not_scored",
-                                      message=f"{n_steps} trajectory steps were supplied; v1 stores them but does not score them."))
+    trajectory = trajectory_summary(recs, scored, vcounts, sources, cfg.silent_failure_threshold,
+                                    cfg.fact_abs_tolerance, columns, cfg.max_listed_records, rnd, z)
+    if trajectory.n_steps and not trajectory.scored:
+        warnings.append(ReportWarning(
+            code="trajectory_not_scored",
+            message=(f"{trajectory.n_steps} trajectory steps were supplied, but none could be scored: add "
+                     "gold.required_before, gold.facts, step citations or step confidence (schema 1.1)."),
+        ))
+    unscored_steps = sum(len(r.trajectory) for r in recs) - sum(len(r.trajectory) for r in scored)
+    if trajectory.scored and unscored_steps:
+        warnings.append(ReportWarning(
+            code="trajectory_unscored_records",
+            message=f"{unscored_steps} steps belong to records without a gold label or final answer and were not scored.",
+        ))
+    if trajectory.errors and trajectory.errors.n_runs_decided_after_error:
+        warnings.append(ReportWarning(
+            code="decided_after_error",
+            message=f"{trajectory.errors.n_runs_decided_after_error} runs reached a decision after a step failed.",
+        ))
 
     prov_in = dict(provenance or {})
     extra_lims = list(prov_in.pop("known_limitations", []) or [])
@@ -172,7 +208,7 @@ def evaluate(
         silent_failures=silent,
         citations=citations,
         gold_agreement=agreement,
-        trajectory=TrajectorySummary(n_records_with_steps=n_traj, n_steps=n_steps),
+        trajectory=trajectory,
         warnings=warnings,
         limitations=limitations,
     )

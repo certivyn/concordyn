@@ -195,11 +195,88 @@ class Coverage(_Out):
     coverage: Proportion
 
 
+class VerificationReport(_Out):
+    """Did the agent do the required checks before each consequential step?"""
+
+    measured: bool
+    reason: Optional[str] = None
+    n_records: int = 0
+    covered_steps: int = 0
+    verified_steps: int = 0
+    rate: Optional[Proportion] = None
+    missing: dict[str, int] = Field(default_factory=dict)
+    record_ids: list[str] = Field(default_factory=list)
+    truncated: bool = False
+
+
+class FactStats(_Out):
+    gold: int
+    acquired: int
+    corrupted: int
+    never_stated: int
+    stated_at_decision: int
+    correct_at_decision: int
+
+
+class PersistenceReport(_Out):
+    """Once the agent got a fact right, did it keep it right?"""
+
+    measured: bool
+    reason: Optional[str] = None
+    n_records: int = 0
+    n_gold_facts: int = 0
+    n_acquired: int = 0
+    n_corrupted: int = 0
+    n_never_stated: int = 0
+    persistence: Optional[Proportion] = None
+    at_decision: Optional[Proportion] = None
+    by_fact: dict[str, FactStats] = Field(default_factory=dict)
+    corrupted: list[str] = Field(default_factory=list)
+    truncated: bool = False
+
+
+class StepCitationReport(_Out):
+    measured: bool
+    reason: Optional[str] = None
+    n_spans: int = 0
+    status_counts: dict[str, int] = Field(default_factory=dict)
+    by_action_type: dict[str, dict[str, int]] = Field(default_factory=dict)
+    grounded: Optional[Proportion] = None
+    exact: Optional[Proportion] = None
+    problems: list[CitationProblem] = Field(default_factory=list)
+    truncated: bool = False
+
+
+class StepSilentReport(_Out):
+    measured: bool
+    reason: Optional[str] = None
+    threshold: Optional[float] = None
+    n_with_confidence: int = 0
+    n_confident: int = 0
+    n_silent: int = 0
+    rate_among_confident: Optional[Proportion] = None
+    by_kind: dict[str, int] = Field(default_factory=dict)
+    by_subgroup: dict[str, dict[str, int]] = Field(default_factory=dict)
+    step_ids: list[str] = Field(default_factory=list)
+    truncated: bool = False
+
+
+class ErrorSummary(_Out):
+    n_steps_with_error: int = 0
+    n_runs_with_error: int = 0
+    n_runs_decided_after_error: int = 0
+
+
 class TrajectorySummary(_Out):
     n_records_with_steps: int
     n_steps: int
     scored: bool = False
-    note: str = "Trajectory steps are stored in schema 1.0 and scored from Concordyn v2."
+    note: str = "Trajectory metrics are computed on scored records that include steps (schema 1.1)."
+    verification: Optional[VerificationReport] = None
+    persistence: Optional[PersistenceReport] = None
+    step_citations: Optional[StepCitationReport] = None
+    step_silent_failures: Optional[StepSilentReport] = None
+    errors: Optional[ErrorSummary] = None
 
 
 class ReportWarning(_Out):

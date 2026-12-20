@@ -55,7 +55,21 @@ def test_mcp_errors_are_readable():
 
 def test_mcp_schemas_and_markdown():
     schemas = _call("get_schemas", {}).structured_content
-    assert "EvalRecord" in schemas and schemas["schema_version"] == "1.0"
+    assert "EvalRecord" in schemas and schemas["schema_version"] == "1.1"
     rep = _call("run_benchmark", {"pack_id": PACK, "run_id": "precise"}).structured_content
     md = _call("render_report_markdown", {"report": rep}).data
     assert md.startswith("# Concordyn report")
+
+
+def test_mcp_evaluate_trajectories():
+    from fastmcp.exceptions import ToolError
+
+    from tests.test_trajectory import GOOD, run
+
+    rep = _call("evaluate_trajectories", {"records": [run("a", GOOD, facts={"egfr": 52.3})],
+                                          "config": {"positive_label": "yes"}}).structured_content
+    assert rep["trajectory"]["verification"]["rate"]["value"] == 1.0
+    assert rep["trajectory"]["persistence"]["n_acquired"] == 1
+    with pytest.raises(ToolError) as info:
+        _call("evaluate_trajectories", {"records": [rec("b", "yes", "yes")], "config": {"positive_label": "yes"}})
+    assert "evaluate_predictions" in str(info.value)

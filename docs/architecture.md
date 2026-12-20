@@ -10,8 +10,8 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
                            ▼
                  resolve rows (labels, p_positive, confidence)
                            ▼
-   ┌───────────┬───────────┬─────────────┬───────────────┬────────────┬────────────┐
- overall    equity     calibration   silent failures   citations   gold agreement
+   ┌───────────┬───────────┬─────────────┬───────────────┬────────────┬────────────┬────────────┐
+ overall    equity     calibration   silent failures   citations   gold agreement  agent runs
                            ▼
               EvaluationReport (Pydantic model)
               provenance + fingerprints + warnings + limitations
@@ -49,15 +49,17 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
 | `engine/silent.py` | Confident wrong answers |
 | `engine/citations.py` | Span grounding |
 | `engine/agreement.py` | Annotator agreement, unanimous-only metrics |
+| `engine/trajectory.py` | Checks before acting, facts kept right, step citations, confident wrong steps, errors |
 | `engine/evaluate.py` | Runs everything; builds the report |
 | `packs/` | Pack loader (`PackLoader`, `FilesystemLoader`) and checksums |
 | `reporting/markdown.py` | Markdown report |
 | `mcp_server/server.py` | MCP tools |
 | `cli.py` | Command line |
 
-## Path to v2
+## From v1 to v2
 
-`EvalRecord` already has a `trajectory` field, so a v1 record is a trajectory with no steps.
-v2 adds metrics over steps (verification before action, persistence of facts across steps,
-step-level citation grounding), and MCP tools that take whole trajectories, without changing the
-v1 record format.
+`EvalRecord` had a `trajectory` field from schema 1.0, so a v1 record is a run with no steps.
+Concordyn 2.0 scores the steps using optional fields added in schema 1.1, and adds the MCP tool
+`evaluate_trajectories`. Nothing in the v1 record format or report changed meaning; the
+compatibility tests (`tests/test_compat_v1.py`) check this against the reports Concordyn 1.0
+produced.

@@ -19,13 +19,16 @@ class Row:
     p_positive: Optional[float]  # binary only; explicit or derived from confidence
     confidence: Optional[float]  # confidence in the predicted label; explicit or derived
     subgroups: dict[str, Optional[str]] = field(default_factory=dict)
+    verif_k: int = 0  # verified consequential steps (schema 1.1 trajectories)
+    verif_n: int = 0  # consequential steps covered by a verification rule
 
     @property
     def correct(self) -> bool:
         return self.y_true == self.y_pred
 
 
-def resolve_row(rec: EvalRecord, task_type: str, positive: Optional[str]) -> Row:
+def resolve_row(rec: EvalRecord, task_type: str, positive: Optional[str],
+                verification: Optional[tuple[int, int]] = None) -> Row:
     assert rec.final_output is not None and rec.gold is not None
     pred = rec.final_output
     p_pos = pred.p_positive
@@ -43,6 +46,8 @@ def resolve_row(rec: EvalRecord, task_type: str, positive: Optional[str]) -> Row
         p_positive=p_pos if task_type == "binary" else None,
         confidence=conf,
         subgroups=dict(rec.subgroup_fields),
+        verif_k=verification[0] if verification else 0,
+        verif_n=verification[1] if verification else 0,
     )
 
 

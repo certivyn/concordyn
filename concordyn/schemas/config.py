@@ -6,7 +6,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-EquityMetric = Literal["fnr", "fpr", "recall", "precision", "accuracy"]
+EquityMetric = Literal["fnr", "fpr", "recall", "precision", "accuracy", "verification"]
 
 
 class EvalConfig(BaseModel):
@@ -54,6 +54,11 @@ class EvalConfig(BaseModel):
         le=1.0,
         description="A wrong answer given with at least this confidence counts as a silent failure.",
     )
+    fact_abs_tolerance: float = Field(
+        default=0.0,
+        ge=0.0,
+        description="Schema 1.1: numbers stated by the agent match a gold fact when within this distance (0 = exact).",
+    )
     max_listed_records: int = Field(default=50, ge=0, le=10000)
     decimals: int = Field(default=6, ge=2, le=12)
 
@@ -66,13 +71,16 @@ class EvalConfig(BaseModel):
                 raise ValueError("an intersection lists the same column twice")
         return self
 
-    def resolved_equity_metrics(self) -> list[str]:
+    def resolved_equity_metrics(self, has_verification: bool = False) -> list[str]:
+        """Metrics to compare across subgroups. `verification` is added by default when
+        trajectories carry verification rules."""
         if self.equity_metrics:
             if self.task_type == "multiclass":
-                bad = [m for m in self.equity_metrics if m != "accuracy"]
+                bad = [m for m in self.equity_metrics if m not in ("accuracy", "verification")]
                 if bad:
                     raise ValueError(
-                        f"equity metrics {bad} need a binary task; multiclass supports 'accuracy'"
+                        f"equity metrics {bad} need a binary task; multiclass supports 'accuracy' and 'verification'"
                     )
             return list(self.equity_metrics)
-        return ["fnr", "fpr", "accuracy"] if self.task_type == "binary" else ["accuracy"]
+        base = ["fnr", "fpr", "accuracy"] if self.task_type == "binary" else ["accuracy"]
+        return base + (["verification"] if has_verification else [])

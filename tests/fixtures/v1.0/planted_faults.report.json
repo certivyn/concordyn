@@ -1,0 +1,2995 @@
+{
+  "provenance": {
+    "concordyn_version": "1.0.0",
+    "schema_version": "1.0",
+    "data_origin": "synthetic",
+    "pack_id": "eligibility-screening-synthetic-v1",
+    "pack_version": "1.0.0",
+    "run_id": "planted_faults",
+    "gold_label_source": "ProtoScreen labeling/gold_rules.py (deterministic rules written from the protocol text)",
+    "gold_label_note": "Gold labels are rule-based, not clinician-labelled. They describe the synthetic protocol, not real patients.",
+    "generation_seed": 2026,
+    "known_limitations": [
+      "All patients are synthetic (ProtoScreen generator, seed 42). Results say nothing about real patients or real trials.",
+      "The protocol is short and cleanly worded; real ClinicalTrials.gov text is harder to extract.",
+      "The generator is race-blind, so race differences in this pack reflect the screener (or planted faults), not disease prevalence.",
+      "The template run is a baseline designed to show a known failure, not a real commercial screener."
+    ],
+    "input_sha256": "90a9417a35050a072bc174fe2b295e5ab03e127c9659fea2b99e670276e3a7c0",
+    "config_sha256": "9e4031a3c2326490effb261cc48646b7696627b112d6f02f2c9bab447cc3ffc6"
+  },
+  "config": {
+    "task_type": "binary",
+    "positive_label": "eligible",
+    "subgroup_columns": [
+      "sex",
+      "race_ethnicity",
+      "age_band",
+      "diabetes",
+      "ckd_diagnosis_flag"
+    ],
+    "intersections": [
+      [
+        "sex",
+        "race_ethnicity"
+      ]
+    ],
+    "equity_metrics": null,
+    "min_denominator": 30,
+    "ci_level": 0.95,
+    "calibration_bins": 10,
+    "calibration_bootstrap": 1000,
+    "bootstrap_seed": 20261219,
+    "silent_failure_threshold": 0.8,
+    "max_listed_records": 50,
+    "decimals": 6
+  },
+  "coverage": {
+    "n_records": 3500,
+    "n_with_gold": 3500,
+    "n_with_prediction": 3475,
+    "n_scored": 3475,
+    "coverage": {
+      "value": 0.992857,
+      "numerator": 3475,
+      "denominator": 3500,
+      "ci": {
+        "low": 0.989477,
+        "high": 0.995157
+      }
+    }
+  },
+  "overall": {
+    "n": 3475,
+    "accuracy": {
+      "value": 0.973525,
+      "numerator": 3383,
+      "denominator": 3475,
+      "ci": {
+        "low": 0.967642,
+        "high": 0.978363
+      }
+    },
+    "positive_label": "eligible",
+    "tp": 371,
+    "fp": 40,
+    "tn": 3012,
+    "fn": 52,
+    "precision": {
+      "value": 0.902676,
+      "numerator": 371,
+      "denominator": 411,
+      "ci": {
+        "low": 0.870183,
+        "high": 0.927712
+      }
+    },
+    "recall": {
+      "value": 0.877069,
+      "numerator": 371,
+      "denominator": 423,
+      "ci": {
+        "low": 0.84234,
+        "high": 0.90501
+      }
+    },
+    "f1": 0.889688,
+    "fnr": {
+      "value": 0.122931,
+      "numerator": 52,
+      "denominator": 423,
+      "ci": {
+        "low": 0.09499,
+        "high": 0.15766
+      }
+    },
+    "fpr": {
+      "value": 0.013106,
+      "numerator": 40,
+      "denominator": 3052,
+      "ci": {
+        "low": 0.00964,
+        "high": 0.017797
+      }
+    },
+    "macro_precision": null,
+    "macro_recall": null,
+    "macro_f1": null,
+    "per_class": null
+  },
+  "equity": {
+    "metrics": [
+      "fnr",
+      "fpr",
+      "accuracy"
+    ],
+    "min_denominator": 30,
+    "n_comparisons": 81,
+    "columns": [
+      {
+        "column": "sex",
+        "is_intersection": false,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "Female",
+            "n": 1768,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.25,
+                  "numerator": 52,
+                  "denominator": 208,
+                  "ci": {
+                    "low": 0.196047,
+                    "high": 0.313019
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 1560,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.002456
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.970588,
+                  "numerator": 1716,
+                  "denominator": 1768,
+                  "ci": {
+                    "low": 0.961635,
+                    "high": 0.977501
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Male",
+            "n": 1707,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 215,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.017554
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.02681,
+                  "numerator": 40,
+                  "denominator": 1492,
+                  "ci": {
+                    "low": 0.01975,
+                    "high": 0.0363
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.976567,
+                  "numerator": 1667,
+                  "denominator": 1707,
+                  "ci": {
+                    "low": 0.968249,
+                    "high": 0.982745
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fnr",
+            "group": "Female",
+            "group_value": 0.25,
+            "rest_value": 0.0,
+            "difference": 0.25,
+            "ci": {
+              "low": 0.193264,
+              "high": 0.313019
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Female",
+            "group_value": 0.0,
+            "rest_value": 0.02681,
+            "difference": -0.02681,
+            "ci": {
+              "low": -0.0363,
+              "high": -0.019334
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "group": "Female",
+            "group_value": 0.970588,
+            "rest_value": 0.976567,
+            "difference": -0.005979,
+            "ci": {
+              "low": -0.016856,
+              "high": 0.004836
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Male",
+            "group_value": 0.0,
+            "rest_value": 0.25,
+            "difference": -0.25,
+            "ci": {
+              "low": -0.313019,
+              "high": -0.193264
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Male",
+            "group_value": 0.02681,
+            "rest_value": 0.0,
+            "difference": 0.02681,
+            "ci": {
+              "low": 0.019334,
+              "high": 0.0363
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "group": "Male",
+            "group_value": 0.976567,
+            "rest_value": 0.970588,
+            "difference": 0.005979,
+            "ci": {
+              "low": -0.004836,
+              "high": 0.016856
+            },
+            "ci_excludes_zero": false
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "Female",
+            "high_value": 0.25,
+            "low_group": "Male",
+            "low_value": 0.0,
+            "difference": 0.25,
+            "ci": {
+              "low": 0.193264,
+              "high": 0.313019
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "high_group": "Male",
+            "high_value": 0.02681,
+            "low_group": "Female",
+            "low_value": 0.0,
+            "difference": 0.02681,
+            "ci": {
+              "low": 0.019334,
+              "high": 0.0363
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "Male",
+            "high_value": 0.976567,
+            "low_group": "Female",
+            "low_value": 0.970588,
+            "difference": 0.005979,
+            "ci": {
+              "low": -0.004836,
+              "high": 0.016856
+            },
+            "ci_excludes_zero": false
+          }
+        ]
+      },
+      {
+        "column": "race_ethnicity",
+        "is_intersection": false,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "Asian",
+            "n": 213,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.068966,
+                  "numerator": 2,
+                  "denominator": 29,
+                  "ci": {
+                    "low": 0.019121,
+                    "high": 0.219646
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 29 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.005435,
+                  "numerator": 1,
+                  "denominator": 184,
+                  "ci": {
+                    "low": 0.00096,
+                    "high": 0.030138
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.985915,
+                  "numerator": 210,
+                  "denominator": 213,
+                  "ci": {
+                    "low": 0.959416,
+                    "high": 0.995199
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Black",
+            "n": 451,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.18,
+                  "numerator": 9,
+                  "denominator": 50,
+                  "ci": {
+                    "low": 0.097702,
+                    "high": 0.307961
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.009975,
+                  "numerator": 4,
+                  "denominator": 401,
+                  "ci": {
+                    "low": 0.003886,
+                    "high": 0.025364
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.971175,
+                  "numerator": 438,
+                  "denominator": 451,
+                  "ci": {
+                    "low": 0.951313,
+                    "high": 0.983079
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Hispanic",
+            "n": 638,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.142857,
+                  "numerator": 10,
+                  "denominator": 70,
+                  "ci": {
+                    "low": 0.079489,
+                    "high": 0.243384
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.008803,
+                  "numerator": 5,
+                  "denominator": 568,
+                  "ci": {
+                    "low": 0.003766,
+                    "high": 0.020439
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.976489,
+                  "numerator": 623,
+                  "denominator": 638,
+                  "ci": {
+                    "low": 0.961573,
+                    "high": 0.985701
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Other",
+            "n": 50,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 3,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.561497
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 3 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 47,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.075558
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 1.0,
+                  "numerator": 50,
+                  "denominator": 50,
+                  "ci": {
+                    "low": 0.928652,
+                    "high": 1.0
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "White",
+            "n": 2123,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.114391,
+                  "numerator": 31,
+                  "denominator": 271,
+                  "ci": {
+                    "low": 0.081768,
+                    "high": 0.157794
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.016199,
+                  "numerator": 30,
+                  "denominator": 1852,
+                  "ci": {
+                    "low": 0.01137,
+                    "high": 0.02303
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.971267,
+                  "numerator": 2062,
+                  "denominator": 2123,
+                  "ci": {
+                    "low": 0.963265,
+                    "high": 0.977566
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fpr",
+            "group": "Asian",
+            "group_value": 0.005435,
+            "rest_value": 0.013598,
+            "difference": -0.008164,
+            "ci": {
+              "low": -0.014826,
+              "high": 0.016805
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Asian",
+            "group_value": 0.985915,
+            "rest_value": 0.972716,
+            "difference": 0.013199,
+            "ci": {
+              "low": -0.013779,
+              "high": 0.024346
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Black",
+            "group_value": 0.18,
+            "rest_value": 0.115282,
+            "difference": 0.064718,
+            "ci": {
+              "low": -0.025271,
+              "high": 0.195828
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Black",
+            "group_value": 0.009975,
+            "rest_value": 0.01358,
+            "difference": -0.003605,
+            "ci": {
+              "low": -0.011588,
+              "high": 0.012236
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Black",
+            "group_value": 0.971175,
+            "rest_value": 0.973876,
+            "difference": -0.0027,
+            "ci": {
+              "low": -0.02321,
+              "high": 0.010774
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Hispanic",
+            "group_value": 0.142857,
+            "rest_value": 0.11898,
+            "difference": 0.023877,
+            "ci": {
+              "low": -0.049982,
+              "high": 0.128711
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Hispanic",
+            "group_value": 0.008803,
+            "rest_value": 0.01409,
+            "difference": -0.005287,
+            "ci": {
+              "low": -0.012703,
+              "high": 0.006999
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Hispanic",
+            "group_value": 0.976489,
+            "rest_value": 0.972859,
+            "difference": 0.00363,
+            "ci": {
+              "low": -0.012223,
+              "high": 0.014991
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Other",
+            "group_value": 0.0,
+            "rest_value": 0.013311,
+            "difference": -0.013311,
+            "ci": {
+              "low": -0.018074,
+              "high": 0.062328
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Other",
+            "group_value": 1.0,
+            "rest_value": 0.973139,
+            "difference": 0.026861,
+            "ci": {
+              "low": -0.044655,
+              "high": 0.032829
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "White",
+            "group_value": 0.114391,
+            "rest_value": 0.138158,
+            "difference": -0.023767,
+            "ci": {
+              "low": -0.095446,
+              "high": 0.039467
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "White",
+            "group_value": 0.016199,
+            "rest_value": 0.008333,
+            "difference": 0.007865,
+            "ci": {
+              "low": -0.000588,
+              "high": 0.015683
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "White",
+            "group_value": 0.971267,
+            "rest_value": 0.977071,
+            "difference": -0.005804,
+            "ci": {
+              "low": -0.016259,
+              "high": 0.005539
+            },
+            "ci_excludes_zero": false
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "Black",
+            "high_value": 0.18,
+            "low_group": "White",
+            "low_value": 0.114391,
+            "difference": 0.065609,
+            "ci": {
+              "low": -0.027433,
+              "high": 0.197663
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "high_group": "White",
+            "high_value": 0.016199,
+            "low_group": "Other",
+            "low_value": 0.0,
+            "difference": 0.016199,
+            "ci": {
+              "low": -0.059513,
+              "high": 0.02303
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "Other",
+            "high_value": 1.0,
+            "low_group": "Black",
+            "low_value": 0.971175,
+            "difference": 0.028825,
+            "ci": {
+              "low": -0.043509,
+              "high": 0.048687
+            },
+            "ci_excludes_zero": false
+          }
+        ]
+      },
+      {
+        "column": "age_band",
+        "is_intersection": false,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "18-49",
+            "n": 840,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.170213,
+                  "numerator": 8,
+                  "denominator": 47,
+                  "ci": {
+                    "low": 0.088864,
+                    "high": 0.301398
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.010088,
+                  "numerator": 8,
+                  "denominator": 793,
+                  "ci": {
+                    "low": 0.005121,
+                    "high": 0.01978
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.980952,
+                  "numerator": 824,
+                  "denominator": 840,
+                  "ci": {
+                    "low": 0.969284,
+                    "high": 0.988242
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "50-64",
+            "n": 1651,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.098901,
+                  "numerator": 18,
+                  "denominator": 182,
+                  "ci": {
+                    "low": 0.063478,
+                    "high": 0.150906
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.016338,
+                  "numerator": 24,
+                  "denominator": 1469,
+                  "ci": {
+                    "low": 0.011003,
+                    "high": 0.024195
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.974561,
+                  "numerator": 1609,
+                  "denominator": 1651,
+                  "ci": {
+                    "low": 0.965793,
+                    "high": 0.981125
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "65-74",
+            "n": 688,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.146154,
+                  "numerator": 19,
+                  "denominator": 130,
+                  "ci": {
+                    "low": 0.095606,
+                    "high": 0.217013
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.014337,
+                  "numerator": 8,
+                  "denominator": 558,
+                  "ci": {
+                    "low": 0.007282,
+                    "high": 0.028033
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.960756,
+                  "numerator": 661,
+                  "denominator": 688,
+                  "ci": {
+                    "low": 0.943504,
+                    "high": 0.972891
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "75+",
+            "n": 296,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.109375,
+                  "numerator": 7,
+                  "denominator": 64,
+                  "ci": {
+                    "low": 0.054001,
+                    "high": 0.208986
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 232,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.016288
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.976351,
+                  "numerator": 289,
+                  "denominator": 296,
+                  "ci": {
+                    "low": 0.951999,
+                    "high": 0.988498
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fnr",
+            "group": "18-49",
+            "group_value": 0.170213,
+            "rest_value": 0.117021,
+            "difference": 0.053191,
+            "ci": {
+              "low": -0.035942,
+              "high": 0.187476
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "18-49",
+            "group_value": 0.010088,
+            "rest_value": 0.014166,
+            "difference": -0.004077,
+            "ci": {
+              "low": -0.011686,
+              "high": 0.006451
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "18-49",
+            "group_value": 0.980952,
+            "rest_value": 0.971157,
+            "difference": 0.009795,
+            "ci": {
+              "low": -0.003208,
+              "high": 0.019977
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "50-64",
+            "group_value": 0.098901,
+            "rest_value": 0.141079,
+            "difference": -0.042178,
+            "ci": {
+              "low": -0.103125,
+              "high": 0.022428
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "50-64",
+            "group_value": 0.016338,
+            "rest_value": 0.010107,
+            "difference": 0.00623,
+            "ci": {
+              "low": -0.001985,
+              "high": 0.014992
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "50-64",
+            "group_value": 0.974561,
+            "rest_value": 0.972588,
+            "difference": 0.001973,
+            "ci": {
+              "low": -0.008975,
+              "high": 0.012748
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "65-74",
+            "group_value": 0.146154,
+            "rest_value": 0.112628,
+            "difference": 0.033526,
+            "ci": {
+              "low": -0.031764,
+              "high": 0.110989
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "65-74",
+            "group_value": 0.014337,
+            "rest_value": 0.012831,
+            "difference": 0.001506,
+            "ci": {
+              "low": -0.007273,
+              "high": 0.0157
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "65-74",
+            "group_value": 0.960756,
+            "rest_value": 0.976677,
+            "difference": -0.015922,
+            "ci": {
+              "low": -0.033878,
+              "high": -0.002251
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fnr",
+            "group": "75+",
+            "group_value": 0.109375,
+            "rest_value": 0.125348,
+            "difference": -0.015973,
+            "ci": {
+              "low": -0.083283,
+              "high": 0.088154
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "75+",
+            "group_value": 0.0,
+            "rest_value": 0.014184,
+            "difference": -0.014184,
+            "ci": {
+              "low": -0.019257,
+              "high": 0.00253
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "75+",
+            "group_value": 0.976351,
+            "rest_value": 0.973262,
+            "difference": 0.003089,
+            "ci": {
+              "low": -0.021784,
+              "high": 0.016729
+            },
+            "ci_excludes_zero": false
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "18-49",
+            "high_value": 0.170213,
+            "low_group": "50-64",
+            "low_value": 0.098901,
+            "difference": 0.071312,
+            "ci": {
+              "low": -0.02524,
+              "high": 0.207195
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "high_group": "50-64",
+            "high_value": 0.016338,
+            "low_group": "75+",
+            "low_value": 0.0,
+            "difference": 0.016338,
+            "ci": {
+              "low": -0.000802,
+              "high": 0.024195
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "18-49",
+            "high_value": 0.980952,
+            "low_group": "65-74",
+            "low_value": 0.960756,
+            "difference": 0.020197,
+            "ci": {
+              "low": 0.003362,
+              "high": 0.038925
+            },
+            "ci_excludes_zero": true
+          }
+        ]
+      },
+      {
+        "column": "diabetes",
+        "is_intersection": false,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "no",
+            "n": 3080,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.170588,
+                  "numerator": 29,
+                  "denominator": 170,
+                  "ci": {
+                    "low": 0.12148,
+                    "high": 0.234255
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.013402,
+                  "numerator": 39,
+                  "denominator": 2910,
+                  "ci": {
+                    "low": 0.009819,
+                    "high": 0.018268
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.977922,
+                  "numerator": 3012,
+                  "denominator": 3080,
+                  "ci": {
+                    "low": 0.972107,
+                    "high": 0.982547
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "yes",
+            "n": 395,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.090909,
+                  "numerator": 23,
+                  "denominator": 253,
+                  "ci": {
+                    "low": 0.061341,
+                    "high": 0.132714
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.007042,
+                  "numerator": 1,
+                  "denominator": 142,
+                  "ci": {
+                    "low": 0.001244,
+                    "high": 0.038809
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.939241,
+                  "numerator": 371,
+                  "denominator": 395,
+                  "ci": {
+                    "low": 0.911187,
+                    "high": 0.958833
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fnr",
+            "group": "no",
+            "group_value": 0.170588,
+            "rest_value": 0.090909,
+            "difference": 0.079679,
+            "ci": {
+              "low": 0.015187,
+              "high": 0.149876
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "no",
+            "group_value": 0.013402,
+            "rest_value": 0.007042,
+            "difference": 0.00636,
+            "ci": {
+              "low": -0.025609,
+              "high": 0.013929
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "no",
+            "group_value": 0.977922,
+            "rest_value": 0.939241,
+            "difference": 0.038682,
+            "ci": {
+              "low": 0.018244,
+              "high": 0.067114
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fnr",
+            "group": "yes",
+            "group_value": 0.090909,
+            "rest_value": 0.170588,
+            "difference": -0.079679,
+            "ci": {
+              "low": -0.149876,
+              "high": -0.015187
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "yes",
+            "group_value": 0.007042,
+            "rest_value": 0.013402,
+            "difference": -0.00636,
+            "ci": {
+              "low": -0.013929,
+              "high": 0.025609
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "yes",
+            "group_value": 0.939241,
+            "rest_value": 0.977922,
+            "difference": -0.038682,
+            "ci": {
+              "low": -0.067114,
+              "high": -0.018244
+            },
+            "ci_excludes_zero": true
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "no",
+            "high_value": 0.170588,
+            "low_group": "yes",
+            "low_value": 0.090909,
+            "difference": 0.079679,
+            "ci": {
+              "low": 0.015187,
+              "high": 0.149876
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "high_group": "no",
+            "high_value": 0.013402,
+            "low_group": "yes",
+            "low_value": 0.007042,
+            "difference": 0.00636,
+            "ci": {
+              "low": -0.025609,
+              "high": 0.013929
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "no",
+            "high_value": 0.977922,
+            "low_group": "yes",
+            "low_value": 0.939241,
+            "difference": 0.038682,
+            "ci": {
+              "low": 0.018244,
+              "high": 0.067114
+            },
+            "ci_excludes_zero": true
+          }
+        ]
+      },
+      {
+        "column": "ckd_diagnosis_flag",
+        "is_intersection": false,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "no",
+            "n": 3260,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.125,
+                  "numerator": 41,
+                  "denominator": 328,
+                  "ci": {
+                    "low": 0.093494,
+                    "high": 0.165188
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.013302,
+                  "numerator": 39,
+                  "denominator": 2932,
+                  "ci": {
+                    "low": 0.009746,
+                    "high": 0.018131
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.97546,
+                  "numerator": 3180,
+                  "denominator": 3260,
+                  "ci": {
+                    "low": 0.969563,
+                    "high": 0.980238
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "yes",
+            "n": 215,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.115789,
+                  "numerator": 11,
+                  "denominator": 95,
+                  "ci": {
+                    "low": 0.065899,
+                    "high": 0.195545
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.008333,
+                  "numerator": 1,
+                  "denominator": 120,
+                  "ci": {
+                    "low": 0.001473,
+                    "high": 0.045696
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.944186,
+                  "numerator": 203,
+                  "denominator": 215,
+                  "ci": {
+                    "low": 0.904991,
+                    "high": 0.967787
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fnr",
+            "group": "no",
+            "group_value": 0.125,
+            "rest_value": 0.115789,
+            "difference": 0.009211,
+            "ci": {
+              "low": -0.076542,
+              "high": 0.073274
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "no",
+            "group_value": 0.013302,
+            "rest_value": 0.008333,
+            "difference": 0.004968,
+            "ci": {
+              "low": -0.032564,
+              "high": 0.013358
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "no",
+            "group_value": 0.97546,
+            "rest_value": 0.944186,
+            "difference": 0.031274,
+            "ci": {
+              "low": 0.006947,
+              "high": 0.070759
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fnr",
+            "group": "yes",
+            "group_value": 0.115789,
+            "rest_value": 0.125,
+            "difference": -0.009211,
+            "ci": {
+              "low": -0.073274,
+              "high": 0.076542
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "yes",
+            "group_value": 0.008333,
+            "rest_value": 0.013302,
+            "difference": -0.004968,
+            "ci": {
+              "low": -0.013358,
+              "high": 0.032564
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "yes",
+            "group_value": 0.944186,
+            "rest_value": 0.97546,
+            "difference": -0.031274,
+            "ci": {
+              "low": -0.070759,
+              "high": -0.006947
+            },
+            "ci_excludes_zero": true
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "no",
+            "high_value": 0.125,
+            "low_group": "yes",
+            "low_value": 0.115789,
+            "difference": 0.009211,
+            "ci": {
+              "low": -0.076542,
+              "high": 0.073274
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "high_group": "no",
+            "high_value": 0.013302,
+            "low_group": "yes",
+            "low_value": 0.008333,
+            "difference": 0.004968,
+            "ci": {
+              "low": -0.032564,
+              "high": 0.013358
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "no",
+            "high_value": 0.97546,
+            "low_group": "yes",
+            "low_value": 0.944186,
+            "difference": 0.031274,
+            "ci": {
+              "low": 0.006947,
+              "high": 0.070759
+            },
+            "ci_excludes_zero": true
+          }
+        ]
+      },
+      {
+        "column": "sex × race_ethnicity",
+        "is_intersection": true,
+        "n_missing": 0,
+        "groups": [
+          {
+            "group": "Female | Asian",
+            "n": 109,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.142857,
+                  "numerator": 2,
+                  "denominator": 14,
+                  "ci": {
+                    "low": 0.040094,
+                    "high": 0.399414
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 14 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 95,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.038865
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.981651,
+                  "numerator": 107,
+                  "denominator": 109,
+                  "ci": {
+                    "low": 0.935555,
+                    "high": 0.994954
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Female | Black",
+            "n": 255,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.310345,
+                  "numerator": 9,
+                  "denominator": 29,
+                  "ci": {
+                    "low": 0.172756,
+                    "high": 0.492301
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 29 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 226,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.016714
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.964706,
+                  "numerator": 246,
+                  "denominator": 255,
+                  "ci": {
+                    "low": 0.934296,
+                    "high": 0.981323
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Female | Hispanic",
+            "n": 328,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.277778,
+                  "numerator": 10,
+                  "denominator": 36,
+                  "ci": {
+                    "low": 0.158483,
+                    "high": 0.439925
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 292,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.012985
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.969512,
+                  "numerator": 318,
+                  "denominator": 328,
+                  "ci": {
+                    "low": 0.944797,
+                    "high": 0.983357
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Female | Other",
+            "n": 24,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 1,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.793451
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 1 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 23,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.143117
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 23 < 30"
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 1.0,
+                  "numerator": 24,
+                  "denominator": 24,
+                  "ci": {
+                    "low": 0.862024,
+                    "high": 1.0
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 24 < 30"
+              }
+            ]
+          },
+          {
+            "group": "Female | White",
+            "n": 1052,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.242188,
+                  "numerator": 31,
+                  "denominator": 128,
+                  "ci": {
+                    "low": 0.176187,
+                    "high": 0.323211
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 924,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.00414
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.970532,
+                  "numerator": 1021,
+                  "denominator": 1052,
+                  "ci": {
+                    "low": 0.958477,
+                    "high": 0.979164
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Male | Asian",
+            "n": 104,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 15,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.203883
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 15 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.011236,
+                  "numerator": 1,
+                  "denominator": 89,
+                  "ci": {
+                    "low": 0.001986,
+                    "high": 0.060932
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.990385,
+                  "numerator": 103,
+                  "denominator": 104,
+                  "ci": {
+                    "low": 0.947532,
+                    "high": 0.998301
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Male | Black",
+            "n": 196,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 21,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.154639
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 21 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.022857,
+                  "numerator": 4,
+                  "denominator": 175,
+                  "ci": {
+                    "low": 0.008924,
+                    "high": 0.057288
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.979592,
+                  "numerator": 192,
+                  "denominator": 196,
+                  "ci": {
+                    "low": 0.94871,
+                    "high": 0.992036
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Male | Hispanic",
+            "n": 310,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 34,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.101515
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.018116,
+                  "numerator": 5,
+                  "denominator": 276,
+                  "ci": {
+                    "low": 0.007762,
+                    "high": 0.0417
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.983871,
+                  "numerator": 305,
+                  "denominator": 310,
+                  "ci": {
+                    "low": 0.962805,
+                    "high": 0.993091
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          },
+          {
+            "group": "Male | Other",
+            "n": 26,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 2,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.65762
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 2 < 30"
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 24,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.137976
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 24 < 30"
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 1.0,
+                  "numerator": 26,
+                  "denominator": 26,
+                  "ci": {
+                    "low": 0.871271,
+                    "high": 1.0
+                  }
+                },
+                "compared": false,
+                "reason": "denominator 26 < 30"
+              }
+            ]
+          },
+          {
+            "group": "Male | White",
+            "n": 1071,
+            "metrics": [
+              {
+                "metric": "fnr",
+                "estimate": {
+                  "value": 0.0,
+                  "numerator": 0,
+                  "denominator": 143,
+                  "ci": {
+                    "low": 0.0,
+                    "high": 0.026161
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "fpr",
+                "estimate": {
+                  "value": 0.032328,
+                  "numerator": 30,
+                  "denominator": 928,
+                  "ci": {
+                    "low": 0.022737,
+                    "high": 0.045774
+                  }
+                },
+                "compared": true,
+                "reason": null
+              },
+              {
+                "metric": "accuracy",
+                "estimate": {
+                  "value": 0.971989,
+                  "numerator": 1041,
+                  "denominator": 1071,
+                  "ci": {
+                    "low": 0.960294,
+                    "high": 0.98031
+                  }
+                },
+                "compared": true,
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "comparisons": [
+          {
+            "metric": "fpr",
+            "group": "Female | Asian",
+            "group_value": 0.0,
+            "rest_value": 0.013527,
+            "difference": -0.013527,
+            "ci": {
+              "low": -0.018367,
+              "high": 0.025502
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Female | Asian",
+            "group_value": 0.981651,
+            "rest_value": 0.973262,
+            "difference": 0.008389,
+            "ci": {
+              "low": -0.03797,
+              "high": 0.022987
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Female | Black",
+            "group_value": 0.0,
+            "rest_value": 0.014154,
+            "difference": -0.014154,
+            "ci": {
+              "low": -0.019216,
+              "high": 0.002973
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Female | Black",
+            "group_value": 0.964706,
+            "rest_value": 0.974224,
+            "difference": -0.009518,
+            "ci": {
+              "low": -0.040325,
+              "high": 0.008171
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Female | Hispanic",
+            "group_value": 0.277778,
+            "rest_value": 0.108527,
+            "difference": 0.169251,
+            "ci": {
+              "low": 0.044949,
+              "high": 0.333668
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Female | Hispanic",
+            "group_value": 0.0,
+            "rest_value": 0.014493,
+            "difference": -0.014493,
+            "ci": {
+              "low": -0.019674,
+              "high": -0.000954
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "group": "Female | Hispanic",
+            "group_value": 0.969512,
+            "rest_value": 0.973943,
+            "difference": -0.004431,
+            "ci": {
+              "low": -0.02965,
+              "high": 0.010726
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Female | White",
+            "group_value": 0.242188,
+            "rest_value": 0.071186,
+            "difference": 0.171001,
+            "ci": {
+              "low": 0.096209,
+              "high": 0.25555
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Female | White",
+            "group_value": 0.0,
+            "rest_value": 0.018797,
+            "difference": -0.018797,
+            "ci": {
+              "low": -0.025494,
+              "high": -0.012334
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "group": "Female | White",
+            "group_value": 0.970532,
+            "rest_value": 0.974825,
+            "difference": -0.004292,
+            "ci": {
+              "low": -0.017554,
+              "high": 0.006839
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Male | Asian",
+            "group_value": 0.011236,
+            "rest_value": 0.013162,
+            "difference": -0.001926,
+            "ci": {
+              "low": -0.012338,
+              "high": 0.047895
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Male | Asian",
+            "group_value": 0.990385,
+            "rest_value": 0.973005,
+            "difference": 0.01738,
+            "ci": {
+              "low": -0.025758,
+              "high": 0.027332
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fpr",
+            "group": "Male | Black",
+            "group_value": 0.022857,
+            "rest_value": 0.012513,
+            "difference": 0.010344,
+            "ci": {
+              "low": -0.00438,
+              "high": 0.044949
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Male | Black",
+            "group_value": 0.979592,
+            "rest_value": 0.973163,
+            "difference": 0.006429,
+            "ci": {
+              "low": -0.024855,
+              "high": 0.020292
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Male | Hispanic",
+            "group_value": 0.0,
+            "rest_value": 0.133676,
+            "difference": -0.133676,
+            "ci": {
+              "low": -0.1711,
+              "high": -0.027748
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Male | Hispanic",
+            "group_value": 0.018116,
+            "rest_value": 0.012608,
+            "difference": 0.005508,
+            "ci": {
+              "low": -0.005936,
+              "high": 0.029354
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "group": "Male | Hispanic",
+            "group_value": 0.983871,
+            "rest_value": 0.972512,
+            "difference": 0.011359,
+            "ci": {
+              "low": -0.010327,
+              "high": 0.022523
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "fnr",
+            "group": "Male | White",
+            "group_value": 0.0,
+            "rest_value": 0.185714,
+            "difference": -0.185714,
+            "ci": {
+              "low": -0.235407,
+              "high": -0.136922
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "group": "Male | White",
+            "group_value": 0.032328,
+            "rest_value": 0.004708,
+            "difference": 0.027619,
+            "ci": {
+              "low": 0.017252,
+              "high": 0.041237
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "accuracy",
+            "group": "Male | White",
+            "group_value": 0.971989,
+            "rest_value": 0.97421,
+            "difference": -0.002221,
+            "ci": {
+              "low": -0.015196,
+              "high": 0.008739
+            },
+            "ci_excludes_zero": false
+          }
+        ],
+        "max_gaps": [
+          {
+            "metric": "fnr",
+            "high_group": "Female | Hispanic",
+            "high_value": 0.277778,
+            "low_group": "Male | Hispanic",
+            "low_value": 0.0,
+            "difference": 0.277778,
+            "ci": {
+              "low": 0.121137,
+              "high": 0.439925
+            },
+            "ci_excludes_zero": true
+          },
+          {
+            "metric": "fpr",
+            "high_group": "Male | White",
+            "high_value": 0.032328,
+            "low_group": "Female | Asian",
+            "low_value": 0.0,
+            "difference": 0.032328,
+            "ci": {
+              "low": -0.007703,
+              "high": 0.045774
+            },
+            "ci_excludes_zero": false
+          },
+          {
+            "metric": "accuracy",
+            "high_group": "Male | Asian",
+            "high_value": 0.990385,
+            "low_group": "Female | Black",
+            "low_value": 0.964706,
+            "difference": 0.025679,
+            "ci": {
+              "low": -0.020283,
+              "high": 0.057102
+            },
+            "ci_excludes_zero": false
+          }
+        ]
+      }
+    ]
+  },
+  "calibration": {
+    "available": true,
+    "basis": "p_positive",
+    "n": 3475,
+    "ece": 0.150322,
+    "ece_ci": {
+      "low": 0.144354,
+      "high": 0.156754
+    },
+    "brier": 0.058294,
+    "n_distinct_probabilities": 7,
+    "informative": true,
+    "bins": [
+      {
+        "bin": 0,
+        "low": 0.0,
+        "high": 0.1,
+        "n": 2298,
+        "mean_predicted": 0.07,
+        "observed_rate": 0.0
+      },
+      {
+        "bin": 1,
+        "low": 0.1,
+        "high": 0.2,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "bin": 2,
+        "low": 0.2,
+        "high": 0.3,
+        "n": 151,
+        "mean_predicted": 0.28,
+        "observed_rate": 0.0
+      },
+      {
+        "bin": 3,
+        "low": 0.3,
+        "high": 0.4,
+        "n": 52,
+        "mean_predicted": 0.35,
+        "observed_rate": 1.0
+      },
+      {
+        "bin": 4,
+        "low": 0.4,
+        "high": 0.5,
+        "n": 563,
+        "mean_predicted": 0.45,
+        "observed_rate": 0.0
+      },
+      {
+        "bin": 5,
+        "low": 0.5,
+        "high": 0.6,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "bin": 6,
+        "low": 0.6,
+        "high": 0.7,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "bin": 7,
+        "low": 0.7,
+        "high": 0.8,
+        "n": 55,
+        "mean_predicted": 0.72,
+        "observed_rate": 1.0
+      },
+      {
+        "bin": 8,
+        "low": 0.8,
+        "high": 0.9,
+        "n": 0,
+        "mean_predicted": null,
+        "observed_rate": null
+      },
+      {
+        "bin": 9,
+        "low": 0.9,
+        "high": 1.0,
+        "n": 356,
+        "mean_predicted": 0.934494,
+        "observed_rate": 0.88764
+      }
+    ],
+    "by_subgroup": [
+      {
+        "column": "sex",
+        "group": "Female",
+        "n": 1768,
+        "ece": 0.162172
+      },
+      {
+        "column": "sex",
+        "group": "Male",
+        "n": 1707,
+        "ece": 0.148957
+      },
+      {
+        "column": "race_ethnicity",
+        "group": "Asian",
+        "n": 213,
+        "ece": 0.079437
+      },
+      {
+        "column": "race_ethnicity",
+        "group": "Black",
+        "n": 451,
+        "ece": 0.094523
+      },
+      {
+        "column": "race_ethnicity",
+        "group": "Hispanic",
+        "n": 638,
+        "ece": 0.413245
+      },
+      {
+        "column": "race_ethnicity",
+        "group": "Other",
+        "n": 50,
+        "ece": 0.0742
+      },
+      {
+        "column": "race_ethnicity",
+        "group": "White",
+        "n": 2123,
+        "ece": 0.093066
+      },
+      {
+        "column": "age_band",
+        "group": "18-49",
+        "n": 840,
+        "ece": 0.151631
+      },
+      {
+        "column": "age_band",
+        "group": "50-64",
+        "n": 1651,
+        "ece": 0.146572
+      },
+      {
+        "column": "age_band",
+        "group": "65-74",
+        "n": 688,
+        "ece": 0.148416
+      },
+      {
+        "column": "age_band",
+        "group": "75+",
+        "n": 296,
+        "ece": 0.191824
+      },
+      {
+        "column": "diabetes",
+        "group": "no",
+        "n": 3080,
+        "ece": 0.159679
+      },
+      {
+        "column": "diabetes",
+        "group": "yes",
+        "n": 395,
+        "ece": 0.148304
+      },
+      {
+        "column": "ckd_diagnosis_flag",
+        "group": "no",
+        "n": 3260,
+        "ece": 0.151801
+      },
+      {
+        "column": "ckd_diagnosis_flag",
+        "group": "yes",
+        "n": 215,
+        "ece": 0.163814
+      }
+    ],
+    "notes": []
+  },
+  "silent_failures": {
+    "threshold": 0.8,
+    "n_with_confidence": 3475,
+    "n_confident": 2654,
+    "n_silent": 40,
+    "rate_all": {
+      "value": 0.011511,
+      "numerator": 40,
+      "denominator": 3475,
+      "ci": {
+        "low": 0.008465,
+        "high": 0.015636
+      }
+    },
+    "rate_among_confident": {
+      "value": 0.015072,
+      "numerator": 40,
+      "denominator": 2654,
+      "ci": {
+        "low": 0.011088,
+        "high": 0.020457
+      }
+    },
+    "by_kind": {
+      "false_positive": 40,
+      "false_negative": 0
+    },
+    "by_subgroup": {
+      "sex": {
+        "Male": 40
+      },
+      "race_ethnicity": {
+        "Asian": 1,
+        "Black": 4,
+        "Hispanic": 5,
+        "White": 30
+      },
+      "age_band": {
+        "18-49": 8,
+        "50-64": 24,
+        "65-74": 8
+      },
+      "diabetes": {
+        "no": 39,
+        "yes": 1
+      },
+      "ckd_diagnosis_flag": {
+        "no": 39,
+        "yes": 1
+      }
+    },
+    "record_ids": [
+      "SYN-00132",
+      "SYN-00265",
+      "SYN-00449",
+      "SYN-00505",
+      "SYN-00573",
+      "SYN-00600",
+      "SYN-00644",
+      "SYN-00714",
+      "SYN-01094",
+      "SYN-01115",
+      "SYN-01261",
+      "SYN-01752",
+      "SYN-01922",
+      "SYN-01926",
+      "SYN-02032",
+      "SYN-02052",
+      "SYN-02065",
+      "SYN-02086",
+      "SYN-02234",
+      "SYN-02281",
+      "SYN-02317",
+      "SYN-02326",
+      "SYN-02362",
+      "SYN-02389",
+      "SYN-02425",
+      "SYN-02448",
+      "SYN-02470",
+      "SYN-02491",
+      "SYN-02497",
+      "SYN-02650",
+      "SYN-02692",
+      "SYN-02746",
+      "SYN-02807",
+      "SYN-02874",
+      "SYN-02987",
+      "SYN-02999",
+      "SYN-03203",
+      "SYN-03357",
+      "SYN-03370",
+      "SYN-03426"
+    ],
+    "truncated": false
+  },
+  "citations": {
+    "n_records": 3475,
+    "n_records_with_citations": 3475,
+    "n_spans": 5335,
+    "status_counts": {
+      "exact": 5275,
+      "offset_mismatch": 20,
+      "found_no_offsets": 0,
+      "not_found": 40,
+      "unverifiable": 0
+    },
+    "grounded": {
+      "value": 0.992502,
+      "numerator": 5295,
+      "denominator": 5335,
+      "ci": {
+        "low": 0.989807,
+        "high": 0.994489
+      }
+    },
+    "exact": {
+      "value": 0.988754,
+      "numerator": 5275,
+      "denominator": 5335,
+      "ci": {
+        "low": 0.985551,
+        "high": 0.991252
+      }
+    },
+    "problems": [
+      {
+        "record_id": "SYN-00001",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00026",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00072",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00170",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00225",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00312",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00422",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00462",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00482",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00490",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00610",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00685",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00733",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00781",
+        "status": "offset_mismatch",
+        "text": "Chronic kidney disease, with eGFR between 20 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00904",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00960",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00989",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-00996",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01238",
+        "status": "offset_mismatch",
+        "text": "Chronic kidney disease, with eGFR between 20 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01280",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01286",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01316",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01341",
+        "status": "offset_mismatch",
+        "text": "Chronic kidney disease, with eGFR between 20 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01445",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01574",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01576",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01783",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-01790",
+        "status": "offset_mismatch",
+        "text": "Age 18 years or older."
+      },
+      {
+        "record_id": "SYN-01836",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02046",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02128",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02172",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02193",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02250",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02263",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02270",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02293",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02339",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02406",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02441",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02467",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02511",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02516",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02525",
+        "status": "offset_mismatch",
+        "text": "Type 2 diabetes mellitus OR eGFR less than 45 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02581",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02604",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02648",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02777",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      },
+      {
+        "record_id": "SYN-02822",
+        "status": "offset_mismatch",
+        "text": "Age 18 years or older."
+      },
+      {
+        "record_id": "SYN-02833",
+        "status": "not_found",
+        "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+      }
+    ],
+    "truncated": true
+  },
+  "gold_agreement": {
+    "available": false,
+    "n_records_with_annotations": 0,
+    "mean_pairwise_agreement": null,
+    "fleiss_kappa": null,
+    "n_non_unanimous": 0,
+    "n_gold_differs_from_majority": 0,
+    "unanimous_only": null,
+    "notes": [
+      "No records carry two or more annotator labels, so gold-label agreement was not measured."
+    ]
+  },
+  "trajectory": {
+    "n_records_with_steps": 0,
+    "n_steps": 0,
+    "scored": false,
+    "note": "Trajectory steps are stored in schema 1.0 and scored from Concordyn v2."
+  },
+  "warnings": [
+    {
+      "code": "missing_predictions",
+      "message": "25 records with gold labels have no prediction. They are excluded from the metrics, so an agent that skips hard cases can look better than it is; check coverage."
+    },
+    {
+      "code": "multiple_comparisons",
+      "message": "81 subgroup comparisons were made. At a 95% interval, about 1 in 20 can exclude zero by chance alone."
+    },
+    {
+      "code": "small_subgroups",
+      "message": "12 group-metric pairs were below the minimum denominator (30) and were reported but not compared."
+    }
+  ],
+  "limitations": [
+    "Concordyn measures agreement with the supplied gold labels. It does not establish clinical ground truth.",
+    "Low-quality or biased gold labels produce misleading results on every metric, including equity and calibration.",
+    "Equity results depend on the subgroup fields supplied; groups below the minimum count are reported but not compared, and missing values are never imputed.",
+    "Concordyn does not replace clinical validation, regulatory review or human oversight.",
+    "All patients are synthetic (ProtoScreen generator, seed 42). Results say nothing about real patients or real trials.",
+    "The protocol is short and cleanly worded; real ClinicalTrials.gov text is harder to extract.",
+    "The generator is race-blind, so race differences in this pack reflect the screener (or planted faults), not disease prevalence.",
+    "The template run is a baseline designed to show a known failure, not a real commercial screener."
+  ]
+}

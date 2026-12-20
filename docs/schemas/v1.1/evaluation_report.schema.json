@@ -1,0 +1,1665 @@
+{
+  "$defs": {
+    "CalibrationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "p_positive",
+                "confidence"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "bins": {
+          "items": {
+            "$ref": "#/$defs/ReliabilityBin"
+          },
+          "title": "Bins",
+          "type": "array"
+        },
+        "brier": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Brier"
+        },
+        "by_subgroup": {
+          "items": {
+            "$ref": "#/$defs/SubgroupCalibration"
+          },
+          "title": "By Subgroup",
+          "type": "array"
+        },
+        "ece": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ece"
+        },
+        "ece_ci": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "informative": {
+          "default": false,
+          "title": "Informative",
+          "type": "boolean"
+        },
+        "n": {
+          "default": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "n_distinct_probabilities": {
+          "default": 0,
+          "title": "N Distinct Probabilities",
+          "type": "integer"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "title": "CalibrationReport",
+      "type": "object"
+    },
+    "CitationProblem": {
+      "additionalProperties": false,
+      "properties": {
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id",
+        "status",
+        "text"
+      ],
+      "title": "CitationProblem",
+      "type": "object"
+    },
+    "CitationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "exact": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "grounded": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "n_records": {
+          "title": "N Records",
+          "type": "integer"
+        },
+        "n_records_with_citations": {
+          "title": "N Records With Citations",
+          "type": "integer"
+        },
+        "n_spans": {
+          "title": "N Spans",
+          "type": "integer"
+        },
+        "problems": {
+          "items": {
+            "$ref": "#/$defs/CitationProblem"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "status_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Status Counts",
+          "type": "object"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "n_records",
+        "n_records_with_citations",
+        "n_spans",
+        "status_counts",
+        "grounded",
+        "exact",
+        "problems",
+        "truncated"
+      ],
+      "title": "CitationReport",
+      "type": "object"
+    },
+    "ClassMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "f1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "F1"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "precision": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Precision"
+        },
+        "recall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recall"
+        },
+        "support": {
+          "title": "Support",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "support",
+        "precision",
+        "recall",
+        "f1"
+      ],
+      "title": "ClassMetrics",
+      "type": "object"
+    },
+    "ClassificationMetrics": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "f1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "F1"
+        },
+        "fn": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fn"
+        },
+        "fnr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fp"
+        },
+        "fpr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "macro_f1": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Macro F1"
+        },
+        "macro_precision": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Macro Precision"
+        },
+        "macro_recall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Macro Recall"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "per_class": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ClassMetrics"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Per Class"
+        },
+        "positive_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Positive Label"
+        },
+        "precision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "recall": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tn": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tn"
+        },
+        "tp": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tp"
+        }
+      },
+      "required": [
+        "n",
+        "accuracy"
+      ],
+      "title": "ClassificationMetrics",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "n_records": {
+          "title": "N Records",
+          "type": "integer"
+        },
+        "n_scored": {
+          "title": "N Scored",
+          "type": "integer"
+        },
+        "n_with_gold": {
+          "title": "N With Gold",
+          "type": "integer"
+        },
+        "n_with_prediction": {
+          "title": "N With Prediction",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "n_records",
+        "n_with_gold",
+        "n_with_prediction",
+        "n_scored",
+        "coverage"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "EquityColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "comparisons": {
+          "items": {
+            "$ref": "#/$defs/GroupComparison"
+          },
+          "title": "Comparisons",
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/GroupRow"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "is_intersection": {
+          "title": "Is Intersection",
+          "type": "boolean"
+        },
+        "max_gaps": {
+          "items": {
+            "$ref": "#/$defs/MaxGap"
+          },
+          "title": "Max Gaps",
+          "type": "array"
+        },
+        "n_missing": {
+          "title": "N Missing",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "is_intersection",
+        "n_missing",
+        "groups",
+        "comparisons",
+        "max_gaps"
+      ],
+      "title": "EquityColumn",
+      "type": "object"
+    },
+    "EquityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/EquityColumn"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "metrics": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "min_denominator": {
+          "title": "Min Denominator",
+          "type": "integer"
+        },
+        "n_comparisons": {
+          "title": "N Comparisons",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "metrics",
+        "min_denominator",
+        "n_comparisons",
+        "columns"
+      ],
+      "title": "EquityReport",
+      "type": "object"
+    },
+    "ErrorSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "n_runs_decided_after_error": {
+          "default": 0,
+          "title": "N Runs Decided After Error",
+          "type": "integer"
+        },
+        "n_runs_with_error": {
+          "default": 0,
+          "title": "N Runs With Error",
+          "type": "integer"
+        },
+        "n_steps_with_error": {
+          "default": 0,
+          "title": "N Steps With Error",
+          "type": "integer"
+        }
+      },
+      "title": "ErrorSummary",
+      "type": "object"
+    },
+    "FactStats": {
+      "additionalProperties": false,
+      "properties": {
+        "acquired": {
+          "title": "Acquired",
+          "type": "integer"
+        },
+        "correct_at_decision": {
+          "title": "Correct At Decision",
+          "type": "integer"
+        },
+        "corrupted": {
+          "title": "Corrupted",
+          "type": "integer"
+        },
+        "gold": {
+          "title": "Gold",
+          "type": "integer"
+        },
+        "never_stated": {
+          "title": "Never Stated",
+          "type": "integer"
+        },
+        "stated_at_decision": {
+          "title": "Stated At Decision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "gold",
+        "acquired",
+        "corrupted",
+        "never_stated",
+        "stated_at_decision",
+        "correct_at_decision"
+      ],
+      "title": "FactStats",
+      "type": "object"
+    },
+    "GoldAgreementReport": {
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "title": "Available",
+          "type": "boolean"
+        },
+        "fleiss_kappa": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fleiss Kappa"
+        },
+        "mean_pairwise_agreement": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Pairwise Agreement"
+        },
+        "n_gold_differs_from_majority": {
+          "default": 0,
+          "title": "N Gold Differs From Majority",
+          "type": "integer"
+        },
+        "n_non_unanimous": {
+          "default": 0,
+          "title": "N Non Unanimous",
+          "type": "integer"
+        },
+        "n_records_with_annotations": {
+          "default": 0,
+          "title": "N Records With Annotations",
+          "type": "integer"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "unanimous_only": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClassificationMetrics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "available"
+      ],
+      "title": "GoldAgreementReport",
+      "type": "object"
+    },
+    "GroupComparison": {
+      "additionalProperties": false,
+      "description": "One group against everyone else in the same column.",
+      "properties": {
+        "ci": {
+          "$ref": "#/$defs/Interval"
+        },
+        "ci_excludes_zero": {
+          "title": "Ci Excludes Zero",
+          "type": "boolean"
+        },
+        "difference": {
+          "title": "Difference",
+          "type": "number"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "group_value": {
+          "title": "Group Value",
+          "type": "number"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "rest_value": {
+          "title": "Rest Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "metric",
+        "group",
+        "group_value",
+        "rest_value",
+        "difference",
+        "ci",
+        "ci_excludes_zero"
+      ],
+      "title": "GroupComparison",
+      "type": "object"
+    },
+    "GroupMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "compared": {
+          "title": "Compared",
+          "type": "boolean"
+        },
+        "estimate": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "metric",
+        "estimate",
+        "compared"
+      ],
+      "title": "GroupMetric",
+      "type": "object"
+    },
+    "GroupRow": {
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/GroupMetric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group",
+        "n",
+        "metrics"
+      ],
+      "title": "GroupRow",
+      "type": "object"
+    },
+    "Interval": {
+      "additionalProperties": false,
+      "properties": {
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        }
+      },
+      "required": [
+        "low",
+        "high"
+      ],
+      "title": "Interval",
+      "type": "object"
+    },
+    "MaxGap": {
+      "additionalProperties": false,
+      "properties": {
+        "ci": {
+          "$ref": "#/$defs/Interval"
+        },
+        "ci_excludes_zero": {
+          "title": "Ci Excludes Zero",
+          "type": "boolean"
+        },
+        "difference": {
+          "title": "Difference",
+          "type": "number"
+        },
+        "high_group": {
+          "title": "High Group",
+          "type": "string"
+        },
+        "high_value": {
+          "title": "High Value",
+          "type": "number"
+        },
+        "low_group": {
+          "title": "Low Group",
+          "type": "string"
+        },
+        "low_value": {
+          "title": "Low Value",
+          "type": "number"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        }
+      },
+      "required": [
+        "metric",
+        "high_group",
+        "high_value",
+        "low_group",
+        "low_value",
+        "difference",
+        "ci",
+        "ci_excludes_zero"
+      ],
+      "title": "MaxGap",
+      "type": "object"
+    },
+    "PersistenceReport": {
+      "additionalProperties": false,
+      "description": "Once the agent got a fact right, did it keep it right?",
+      "properties": {
+        "at_decision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "by_fact": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FactStats"
+          },
+          "title": "By Fact",
+          "type": "object"
+        },
+        "corrupted": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Corrupted",
+          "type": "array"
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "n_acquired": {
+          "default": 0,
+          "title": "N Acquired",
+          "type": "integer"
+        },
+        "n_corrupted": {
+          "default": 0,
+          "title": "N Corrupted",
+          "type": "integer"
+        },
+        "n_gold_facts": {
+          "default": 0,
+          "title": "N Gold Facts",
+          "type": "integer"
+        },
+        "n_never_stated": {
+          "default": 0,
+          "title": "N Never Stated",
+          "type": "integer"
+        },
+        "n_records": {
+          "default": 0,
+          "title": "N Records",
+          "type": "integer"
+        },
+        "persistence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "measured"
+      ],
+      "title": "PersistenceReport",
+      "type": "object"
+    },
+    "Proportion": {
+      "additionalProperties": false,
+      "description": "A rate with its counts. `value` is None when the denominator is 0.",
+      "properties": {
+        "ci": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Interval"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "denominator": {
+          "title": "Denominator",
+          "type": "integer"
+        },
+        "numerator": {
+          "title": "Numerator",
+          "type": "integer"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "numerator",
+        "denominator"
+      ],
+      "title": "Proportion",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "concordyn_version": {
+          "title": "Concordyn Version",
+          "type": "string"
+        },
+        "config_sha256": {
+          "title": "Config Sha256",
+          "type": "string"
+        },
+        "data_origin": {
+          "default": "unspecified",
+          "enum": [
+            "synthetic",
+            "deidentified",
+            "institution_synthetic",
+            "hybrid",
+            "unspecified"
+          ],
+          "title": "Data Origin",
+          "type": "string"
+        },
+        "generation_seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generation Seed"
+        },
+        "gold_label_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gold Label Note"
+        },
+        "gold_label_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gold Label Source"
+        },
+        "input_sha256": {
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "known_limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Known Limitations",
+          "type": "array"
+        },
+        "pack_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Id"
+        },
+        "pack_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pack Version"
+        },
+        "run_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Id"
+        },
+        "schema_version": {
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concordyn_version",
+        "schema_version",
+        "input_sha256",
+        "config_sha256"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ReliabilityBin": {
+      "additionalProperties": false,
+      "properties": {
+        "bin": {
+          "title": "Bin",
+          "type": "integer"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "mean_predicted": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mean Predicted"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        },
+        "observed_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Observed Rate"
+        }
+      },
+      "required": [
+        "bin",
+        "low",
+        "high",
+        "n",
+        "mean_predicted",
+        "observed_rate"
+      ],
+      "title": "ReliabilityBin",
+      "type": "object"
+    },
+    "ReportWarning": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ReportWarning",
+      "type": "object"
+    },
+    "SilentFailureReport": {
+      "additionalProperties": false,
+      "properties": {
+        "by_kind": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Kind",
+          "type": "object"
+        },
+        "by_subgroup": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "By Subgroup",
+          "type": "object"
+        },
+        "n_confident": {
+          "title": "N Confident",
+          "type": "integer"
+        },
+        "n_silent": {
+          "title": "N Silent",
+          "type": "integer"
+        },
+        "n_with_confidence": {
+          "title": "N With Confidence",
+          "type": "integer"
+        },
+        "rate_all": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "rate_among_confident": {
+          "$ref": "#/$defs/Proportion"
+        },
+        "record_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Record Ids",
+          "type": "array"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "threshold",
+        "n_with_confidence",
+        "n_confident",
+        "n_silent",
+        "rate_all",
+        "rate_among_confident",
+        "by_kind",
+        "by_subgroup",
+        "record_ids",
+        "truncated"
+      ],
+      "title": "SilentFailureReport",
+      "type": "object"
+    },
+    "StepCitationReport": {
+      "additionalProperties": false,
+      "properties": {
+        "by_action_type": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "By Action Type",
+          "type": "object"
+        },
+        "exact": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "grounded": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "n_spans": {
+          "default": 0,
+          "title": "N Spans",
+          "type": "integer"
+        },
+        "problems": {
+          "items": {
+            "$ref": "#/$defs/CitationProblem"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "status_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Status Counts",
+          "type": "object"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "measured"
+      ],
+      "title": "StepCitationReport",
+      "type": "object"
+    },
+    "StepSilentReport": {
+      "additionalProperties": false,
+      "properties": {
+        "by_kind": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Kind",
+          "type": "object"
+        },
+        "by_subgroup": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "By Subgroup",
+          "type": "object"
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "n_confident": {
+          "default": 0,
+          "title": "N Confident",
+          "type": "integer"
+        },
+        "n_silent": {
+          "default": 0,
+          "title": "N Silent",
+          "type": "integer"
+        },
+        "n_with_confidence": {
+          "default": 0,
+          "title": "N With Confidence",
+          "type": "integer"
+        },
+        "rate_among_confident": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "step_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Step Ids",
+          "type": "array"
+        },
+        "threshold": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Threshold"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "measured"
+      ],
+      "title": "StepSilentReport",
+      "type": "object"
+    },
+    "SubgroupCalibration": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "title": "Column",
+          "type": "string"
+        },
+        "ece": {
+          "title": "Ece",
+          "type": "number"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "n": {
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "column",
+        "group",
+        "n",
+        "ece"
+      ],
+      "title": "SubgroupCalibration",
+      "type": "object"
+    },
+    "TrajectorySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "errors": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "n_records_with_steps": {
+          "title": "N Records With Steps",
+          "type": "integer"
+        },
+        "n_steps": {
+          "title": "N Steps",
+          "type": "integer"
+        },
+        "note": {
+          "default": "Trajectory metrics are computed on scored records that include steps (schema 1.1).",
+          "title": "Note",
+          "type": "string"
+        },
+        "persistence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PersistenceReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scored": {
+          "default": false,
+          "title": "Scored",
+          "type": "boolean"
+        },
+        "step_citations": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepCitationReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "step_silent_failures": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StepSilentReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VerificationReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "n_records_with_steps",
+        "n_steps"
+      ],
+      "title": "TrajectorySummary",
+      "type": "object"
+    },
+    "VerificationReport": {
+      "additionalProperties": false,
+      "description": "Did the agent do the required checks before each consequential step?",
+      "properties": {
+        "covered_steps": {
+          "default": 0,
+          "title": "Covered Steps",
+          "type": "integer"
+        },
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "missing": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Missing",
+          "type": "object"
+        },
+        "n_records": {
+          "default": 0,
+          "title": "N Records",
+          "type": "integer"
+        },
+        "rate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proportion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "record_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Record Ids",
+          "type": "array"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "verified_steps": {
+          "default": 0,
+          "title": "Verified Steps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "measured"
+      ],
+      "title": "VerificationReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "calibration": {
+      "$ref": "#/$defs/CalibrationReport"
+    },
+    "citations": {
+      "$ref": "#/$defs/CitationReport"
+    },
+    "config": {
+      "additionalProperties": true,
+      "title": "Config",
+      "type": "object"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "equity": {
+      "$ref": "#/$defs/EquityReport"
+    },
+    "gold_agreement": {
+      "$ref": "#/$defs/GoldAgreementReport"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "overall": {
+      "$ref": "#/$defs/ClassificationMetrics"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "silent_failures": {
+      "$ref": "#/$defs/SilentFailureReport"
+    },
+    "trajectory": {
+      "$ref": "#/$defs/TrajectorySummary"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/ReportWarning"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "config",
+    "coverage",
+    "overall",
+    "equity",
+    "calibration",
+    "silent_failures",
+    "citations",
+    "gold_agreement",
+    "trajectory",
+    "warnings",
+    "limitations"
+  ],
+  "title": "EvaluationReport",
+  "type": "object"
+}
