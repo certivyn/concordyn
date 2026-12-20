@@ -216,7 +216,7 @@ labels; on the 150 recorded runs it finds no issues.
 Agents, pipelines and Certivyn's Measurement Gate can call Concordyn directly:
 
 ```bash
-pip install -e ".[mcp]"
+pip install "concordyn[mcp]"     # from a source checkout: pip install -e ".[mcp]"
 concordyn serve
 ```
 
@@ -259,7 +259,7 @@ many comparisons, uninformative calibration, disputed labels, skipped cases, rep
   relying only on the [gate contract](https://github.com/efchea1/concordyn/blob/main/docs/gate_contract.md), to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
-Next for Concordyn: publishing on PyPI and a public demo. Code layout:
+Next for Concordyn: a public demo. Code layout:
 [docs/architecture.md](https://github.com/efchea1/concordyn/blob/main/docs/architecture.md). Design of v2: [docs/v2_design.md](https://github.com/efchea1/concordyn/blob/main/docs/v2_design.md).
 
 ## License and citation
