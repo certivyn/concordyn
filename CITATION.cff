@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Concordyn, please cite it as below."
+title: "Concordyn: measuring agreement, equity, calibration and citation grounding for clinical AI agents"
+version: 1.0.0
+date-released: 2026-12-19
+license: Apache-2.0
+repository-code: "https://github.com/efchea1/concordyn"
+authors:
+  - family-names: Chea
+    given-names: Emmanuel Fle
+    orcid: "https://orcid.org/0009-0005-1563-2558"

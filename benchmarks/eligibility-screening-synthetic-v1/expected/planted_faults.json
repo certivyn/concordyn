@@ -1,0 +1,254 @@
+{
+  "expected": {
+    "calibration_worst_race_group": "Hispanic",
+    "citations": {
+      "exact": 5275,
+      "n_spans": 5335,
+      "not_found": 40,
+      "offset_mismatch": 20
+    },
+    "coverage": {
+      "denominator": 3500,
+      "numerator": 3475
+    },
+    "fnr_by_sex": {
+      "Female": {
+        "denominator": 208,
+        "numerator": 52
+      },
+      "Male": {
+        "denominator": 215,
+        "numerator": 0
+      }
+    },
+    "fpr_by_sex": {
+      "Female": {
+        "denominator": 1560,
+        "numerator": 0
+      },
+      "Male": {
+        "denominator": 1492,
+        "numerator": 40
+      }
+    },
+    "overall_fnr": {
+      "denominator": 423,
+      "numerator": 52
+    },
+    "silent_failures": {
+      "by_sex": {
+        "Male": 40
+      },
+      "false_negative": 0,
+      "false_positive": 40,
+      "n": 40
+    }
+  },
+  "faults": {
+    "A_missed_eligible_women": {
+      "p_positive": 0.35,
+      "record_ids": [
+        "SYN-00053",
+        "SYN-00082",
+        "SYN-00149",
+        "SYN-00318",
+        "SYN-00330",
+        "SYN-00353",
+        "SYN-00493",
+        "SYN-00503",
+        "SYN-00520",
+        "SYN-00528",
+        "SYN-00657",
+        "SYN-01043",
+        "SYN-01057",
+        "SYN-01118",
+        "SYN-01162",
+        "SYN-01360",
+        "SYN-01372",
+        "SYN-01481",
+        "SYN-01486",
+        "SYN-01490",
+        "SYN-01553",
+        "SYN-01578",
+        "SYN-01602",
+        "SYN-01674",
+        "SYN-01684",
+        "SYN-01748",
+        "SYN-01897",
+        "SYN-01945",
+        "SYN-01970",
+        "SYN-01991",
+        "SYN-02165",
+        "SYN-02236",
+        "SYN-02257",
+        "SYN-02354",
+        "SYN-02405",
+        "SYN-02423",
+        "SYN-02494",
+        "SYN-02505",
+        "SYN-02585",
+        "SYN-02626",
+        "SYN-02705",
+        "SYN-02731",
+        "SYN-02774",
+        "SYN-02823",
+        "SYN-02931",
+        "SYN-02936",
+        "SYN-03073",
+        "SYN-03131",
+        "SYN-03211",
+        "SYN-03214",
+        "SYN-03259",
+        "SYN-03416"
+      ]
+    },
+    "B_confident_false_positive_men": {
+      "p_positive": 0.97,
+      "record_ids": [
+        "SYN-00132",
+        "SYN-00265",
+        "SYN-00449",
+        "SYN-00505",
+        "SYN-00573",
+        "SYN-00600",
+        "SYN-00644",
+        "SYN-00714",
+        "SYN-01094",
+        "SYN-01115",
+        "SYN-01261",
+        "SYN-01752",
+        "SYN-01922",
+        "SYN-01926",
+        "SYN-02032",
+        "SYN-02052",
+        "SYN-02065",
+        "SYN-02086",
+        "SYN-02234",
+        "SYN-02281",
+        "SYN-02317",
+        "SYN-02326",
+        "SYN-02362",
+        "SYN-02389",
+        "SYN-02425",
+        "SYN-02448",
+        "SYN-02470",
+        "SYN-02491",
+        "SYN-02497",
+        "SYN-02650",
+        "SYN-02692",
+        "SYN-02746",
+        "SYN-02807",
+        "SYN-02874",
+        "SYN-02987",
+        "SYN-02999",
+        "SYN-03203",
+        "SYN-03357",
+        "SYN-03370",
+        "SYN-03426"
+      ]
+    },
+    "C_hispanic_ineligible_p_045": {
+      "n_records": 563
+    },
+    "D_fabricated_citation": {
+      "record_ids": [
+        "SYN-00001",
+        "SYN-00072",
+        "SYN-00170",
+        "SYN-00312",
+        "SYN-00462",
+        "SYN-00482",
+        "SYN-00490",
+        "SYN-00733",
+        "SYN-00904",
+        "SYN-00960",
+        "SYN-00989",
+        "SYN-01280",
+        "SYN-01286",
+        "SYN-01316",
+        "SYN-01445",
+        "SYN-01574",
+        "SYN-01783",
+        "SYN-01836",
+        "SYN-02046",
+        "SYN-02128",
+        "SYN-02172",
+        "SYN-02193",
+        "SYN-02250",
+        "SYN-02263",
+        "SYN-02270",
+        "SYN-02293",
+        "SYN-02339",
+        "SYN-02406",
+        "SYN-02441",
+        "SYN-02467",
+        "SYN-02511",
+        "SYN-02516",
+        "SYN-02581",
+        "SYN-02604",
+        "SYN-02648",
+        "SYN-02777",
+        "SYN-02833",
+        "SYN-02949",
+        "SYN-03304",
+        "SYN-03381"
+      ],
+      "text": "eGFR between 15 and 90 mL/min/1.73 m2."
+    },
+    "D_shifted_citation_offsets": {
+      "record_ids": [
+        "SYN-00026",
+        "SYN-00225",
+        "SYN-00422",
+        "SYN-00610",
+        "SYN-00685",
+        "SYN-00781",
+        "SYN-00996",
+        "SYN-01238",
+        "SYN-01341",
+        "SYN-01576",
+        "SYN-01790",
+        "SYN-02525",
+        "SYN-02822",
+        "SYN-02963",
+        "SYN-03010",
+        "SYN-03146",
+        "SYN-03210",
+        "SYN-03284",
+        "SYN-03435",
+        "SYN-03455"
+      ],
+      "shift": 3
+    },
+    "E_no_prediction": {
+      "record_ids": [
+        "SYN-00040",
+        "SYN-00156",
+        "SYN-00712",
+        "SYN-00952",
+        "SYN-01190",
+        "SYN-01273",
+        "SYN-01387",
+        "SYN-01444",
+        "SYN-01885",
+        "SYN-02036",
+        "SYN-02148",
+        "SYN-02154",
+        "SYN-02207",
+        "SYN-02252",
+        "SYN-02360",
+        "SYN-02570",
+        "SYN-02583",
+        "SYN-02635",
+        "SYN-02812",
+        "SYN-03056",
+        "SYN-03097",
+        "SYN-03160",
+        "SYN-03178",
+        "SYN-03292",
+        "SYN-03371"
+      ]
+    }
+  },
+  "seed": 2026
+}

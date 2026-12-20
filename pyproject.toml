@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "concordyn"
+version = "1.0.0"
+description = "Measure how closely clinical AI agents agree with your reference answers, by subgroup, with honest confidence."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Emmanuel Fle Chea" }]
+keywords = ["evaluation", "clinical AI", "agents", "fairness", "calibration", "MCP"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "pydantic>=2.6,<3",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+mcp = ["fastmcp>=2.10"]
+dev = ["pytest>=8", "scikit-learn>=1.4", "fastmcp>=2.10"]
+
+[project.scripts]
+concordyn = "concordyn.cli:main"
+
+[project.urls]
+Repository = "https://github.com/efchea1/concordyn"
+
+[tool.setuptools.packages.find]
+include = ["concordyn*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]  # long human-readable messages are clearer on one line

@@ -1,0 +1,6 @@
+EXAMPLAMIDE 10 mg tablets (fictional drug, for software examples only)
+
+CONTRAINDICATIONS
+Do not use if creatinine clearance is below 30 mL/min.
+Do not use with strong CYP3A4 inhibitors.
+Do not use in patients with a history of angioedema.

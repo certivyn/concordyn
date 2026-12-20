@@ -1,0 +1,6 @@
+# Settings for the example. Every setting is explained in docs/metrics.md.
+task_type: binary
+positive_label: "yes"          # the label that means "contraindicated"
+subgroup_columns: [sex, age_band, site]
+min_denominator: 20            # small example, so a lower minimum than the default 30
+silent_failure_threshold: 0.8

@@ -1,0 +1,259 @@
+# Concordyn
+
+**Measure how closely clinical AI agents agree with your reference answers, by subgroup, with honest confidence.**
+
+[![tests](https://github.com/efchea1/concordyn/actions/workflows/tests.yml/badge.svg)](https://github.com/efchea1/concordyn/actions/workflows/tests.yml)
+· Apache 2.0 · Python 3.11+ · Synthetic data only in this repository · Not for clinical use
+
+> **What Concordyn measures:** agreement between an agent's answers and the gold labels you
+> supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
+> number Concordyn reports, including the equity and calibration numbers, will be misleading too.
+
+**Status (December 19, 2026), v1.0.0:** the scoring engine, a frozen record schema (v1.0), one
+reference benchmark pack built from [ProtoScreen](https://github.com/efchea1/protoscreen), a
+command-line tool and an MCP server are in place. 66 tests, including a check that every fault
+planted in the reference pack is found exactly, and a byte-for-byte check of the reference reports
+that CI runs on Windows, macOS and Linux (Python 3.11–3.13).
+
+Concordyn is the measurement layer for Certivyn (a platform for gating and improving clinical
+agents, not yet released). It grew out of ProtoScreen, which showed the approach on one
+eligibility-screening task.
+
+---
+
+## 1. Why
+
+When an AI agent turns clinical text into decisions (who is eligible for a trial, who has a
+contraindication), "accuracy" hides most of what matters:
+
+- **Who it fails.** An agent can be 97% accurate overall and still miss a quarter of the eligible
+  women.
+- **Whether its confidence means anything.** A wrong answer given at 95% confidence gets past any
+  confidence-based safety check. These are *silent failures*.
+- **Whether its evidence is real.** An agent that quotes a protocol line that doesn't exist looks
+  just as convincing as one that quotes it correctly.
+- **Whether the measurement itself can be trusted.** Small subgroups, missing demographic fields
+  and disputed gold labels can all make a result look stronger, or weaker, than it is.
+
+Concordyn reports all of these together, with confidence intervals, and says plainly when a number
+is not informative.
+
+## 2. What a report contains
+
+| Section | What it tells you |
+|---|---|
+| Coverage | How many cases the agent actually answered. Skipped cases are excluded from the metrics, so low coverage can flatter the rest. |
+| Overall agreement | Accuracy, precision, recall, F1, false-negative rate (FNR), false-positive rate (FPR), each with counts and a 95% interval. |
+| Subgroup equity | Each metric by subgroup (and by combinations, such as sex × race), plus each group against everyone else and the largest gap, all with intervals. Groups too small for a metric are shown but not compared. |
+| Calibration | Expected calibration error (ECE) with a bootstrap interval, Brier score, a reliability table, ECE by subgroup, and a flag saying whether the calibration numbers are informative at all. |
+| Silent failures | Wrong answers given with high confidence (default ≥ 0.8), by type and by subgroup, with record IDs. |
+| Citation grounding | Whether each quoted span exists in the source, and whether its position is right. |
+| Gold-label agreement | When several people labelled each record: how much they agreed (Fleiss' kappa), and the agent's score on the records they all agreed on. |
+| Provenance | Concordyn and schema versions, data origin, gold-label source, SHA-256 fingerprints of the inputs and settings, and the limitations that apply to this run. |
+
+Every report comes as JSON (for machines and the Certivyn gate) and Markdown (for people).
+
+## 3. Proof that the measurements work: planted faults
+
+A tool that measures errors has to be shown to find errors. The reference pack includes a run
+where known mistakes were planted on purpose into otherwise perfect predictions. The expected
+answers were worked out by simple counting in the build script, separately from Concordyn's own
+code. The tests then check that Concordyn finds exactly those numbers.
+
+| Planted on purpose | Expected | Concordyn found |
+|---|---|---|
+| Missed 25% of eligible women (low confidence) | FNR women 52/208, men 0/215 | 52/208 vs 0/215; gap 0.250 (95% CI 0.193 to 0.313), flagged as a clear gap |
+| 40 ineligible men called eligible at 0.97 confidence | 40 silent failures, all false positives, all men | 40, all false positives, all men, same record IDs |
+| 40 fabricated quotes, 20 real quotes with wrong positions | 40 not found, 20 position mismatches | 40 and 20 |
+| No answer for 25 records | coverage 3,475 / 3,500 | 3,475 / 3,500, with a warning |
+| Probabilities pushed toward 0.5 for Hispanic ineligible patients | Hispanic has the worst calibration | Hispanic ECE 0.41 vs 0.07–0.09 for the other groups |
+
+The same run shows two things a reader should expect from real data:
+
+- **The minimum-size rule works.** Asian patients have only 29 eligible cases, under the minimum
+  of 30, so their FNR is reported but not compared.
+- **Knock-on gaps are real.** Errors planted on women also created "clear" gaps in other columns,
+  such as diabetes, because those columns overlap with sex in the data. This is why each report
+  warns how many comparisons were made.
+
+## 4. The reference runs
+
+Pack: `eligibility-screening-synthetic-v1`, 3,500 synthetic patients (ProtoScreen generator, seed
+42) screened against an original CKD-style eligibility protocol. 423 are eligible under the gold
+rules.
+
+| Run | Accuracy | FNR | Silent failures | ECE (informative?) | What it shows |
+|---|---:|---:|---:|---|---|
+| `precise` | 1.000 | 0.000 (0/423) | 0 | 0.085 (no) | A screener that matches gold. Concordyn says its calibration numbers mean little: there are no errors, and only 4 confidence values. |
+| `template` | 0.881 | 0.775 (328/423) | 418 | 0.039 (yes) | ProtoScreen's template baseline, which swaps "eGFR between 20 and 90" for "has a CKD diagnosis". It misses every eligible patient without the diagnosis flag (FNR 1.000 vs 0.000). |
+| `planted_faults` | 0.974 | 0.123 (52/423) | 40 | 0.150 (yes) | Section 3. |
+
+The template row shows why calibration error alone is not enough. Its ECE is the lowest of the
+three, yet 418 of its wrong answers were given at 0.88 confidence. Concordyn reports both.
+
+Full reports: `benchmarks/eligibility-screening-synthetic-v1/expected/*.report.json`.
+
+## 5. Quick start
+
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/efchea1/concordyn.git
+cd concordyn
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m pytest
+concordyn run eligibility-screening-synthetic-v1 planted_faults --md planted_report.md
+```
+
+**macOS / Linux:**
+
+```bash
+git clone https://github.com/efchea1/concordyn.git
+cd concordyn
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest
+concordyn run eligibility-screening-synthetic-v1 planted_faults --md planted_report.md
+```
+
+Other commands:
+
+```bash
+concordyn list                                            # packs and their runs
+concordyn verify-pack eligibility-screening-synthetic-v1  # check files against published checksums
+concordyn validate --records my_records.jsonl --config my_config.yaml
+concordyn evaluate --records my_records.jsonl --config my_config.yaml --source protocol=protocol.txt --md report.md
+concordyn serve                                           # MCP server over stdio
+```
+
+## 6. Use your own data
+
+Each record is one case: the agent's answer, the gold answer, the subgroups, and any quotes the
+agent gave as evidence. One record per line in a `.jsonl` file:
+
+```json
+{"record_id": "PT-0001",
+ "final_output": {"label": "eligible", "p_positive": 0.91},
+ "gold": {"label": "eligible", "annotations": ["eligible", "eligible", "ineligible"]},
+ "subgroup_fields": {"sex": "Female", "race_ethnicity": "Black", "site": null},
+ "citation_spans": [{"text": "eGFR between 20 and 90", "start": 214, "end": 236, "source_id": "protocol"}]}
+```
+
+Only `record_id`, `final_output.label` and `gold.label` are required. Everything else turns on
+more of the report. Missing subgroup values are fine: they are counted and left out, never guessed.
+
+Settings (`my_config.yaml`):
+
+```yaml
+positive_label: eligible      # required for yes/no tasks
+subgroup_columns: [sex, race_ethnicity, site]
+intersections: [[sex, race_ethnicity]]
+min_denominator: 30           # see section 7
+```
+
+From Python:
+
+```python
+from concordyn import evaluate
+from concordyn.reporting import to_markdown
+
+report = evaluate(records, {"positive_label": "eligible"}, sources={"protocol": protocol_text},
+                  provenance={"data_origin": "deidentified"})
+print(report.overall.fnr.value, report.silent_failures.n_silent)
+open("report.md", "w", encoding="utf-8").write(to_markdown(report))
+```
+
+Full field list: [docs/data_schema.md](docs/data_schema.md). Every metric's definition:
+[docs/metrics.md](docs/metrics.md). A worked example on a different task:
+[examples/bring_your_own_data](examples/bring_your_own_data). Running on private data inside an
+institution: [docs/private_deployment.md](docs/private_deployment.md).
+
+## 7. How Concordyn narrows the usual limits of evaluation
+
+Some limits are permanent (section 8). These are the ones a measurement tool *can* do something
+about:
+
+| Common problem | What Concordyn does |
+|---|---|
+| A metric tool could have a bug nobody notices | Planted-fault pack with expected answers worked out independently. Interval methods are checked against published reference values, and overall metrics against scikit-learn. |
+| Small subgroups give unstable gaps | The minimum count applies to **each metric's own denominator**. For FNR that's the number of truly positive cases in the group, not the group's size. A group of 200 with 5 positives is not compared on FNR. |
+| Gaps reported without uncertainty | Every rate has a Wilson interval, and every gap a Newcombe interval. These methods hold up with small counts and rates near 0 or 1. |
+| Many comparisons produce chance findings | Each report states how many comparisons were made, and how many could cross zero by chance alone. |
+| Missing demographic fields | Counted per column and left out; never imputed. |
+| Averages hide intersections | Optional combined groups (for example sex × race), under the same minimum-count rule. |
+| Calibration numbers that look good but mean nothing | Reports flag runs with no errors or few distinct probabilities as **not informative**, and give a bootstrap interval for ECE. |
+| Questionable gold labels | With several annotators per record, Concordyn reports their agreement and recomputes the agent's score on undisputed records only. |
+| Agents that skip hard cases | Coverage is reported, with a warning whenever any case went unanswered. |
+| "Works on my machine" | The core needs only Pydantic and PyYAML, and uses plain-Python statistics. CI checks byte-identical reports on Windows, macOS and Linux with Python 3.11–3.13. Packs carry SHA-256 checksums that also hold across Windows line endings. |
+| Schemas changing under users | The v1.0 schema is published in [docs/schemas/v1.0](docs/schemas/v1.0), and a test fails if the code drifts from it. |
+| Future trajectory scoring breaking v1 users | v1 records already accept agent `trajectory` steps (stored, not yet scored), so v2 adds scoring without changing the format. |
+
+## 8. What Concordyn does not do
+
+- It does not establish clinical ground truth. It measures agreement with *your* gold labels.
+- It cannot fix biased gold labels. Annotator agreement shows disagreement, not shared bias.
+- It cannot measure equity on fields you don't supply, or on groups too small to compare.
+- Citation grounding checks that a quote exists in the source, not that it supports the decision.
+- It does not replace clinical validation, regulatory review, or human oversight.
+- v1 scores final answers only. Step-by-step agent trajectories are stored but scored from v2.
+- This repository contains synthetic data only. Results here say nothing about real patients.
+
+More detail: [docs/limitations.md](docs/limitations.md).
+
+## 9. MCP server
+
+Agents, pipelines and Certivyn's Measurement Gate can call Concordyn directly:
+
+```bash
+pip install -e ".[mcp]"
+concordyn serve
+```
+
+Tools: `list_available_benchmarks`, `run_benchmark`, `evaluate_predictions`, `validate_records`,
+`verify_benchmark`, `render_report_markdown`, `get_schemas`. Inputs and outputs are typed, and
+input errors come back with the field path and a hint for every problem.
+
+Example client configuration:
+
+```json
+{ "mcpServers": { "concordyn": { "command": "concordyn", "args": ["serve"] } } }
+```
+
+## 10. Repository layout
+
+```
+concordyn/
+  schemas/      record, settings and report models (Pydantic v2)
+  engine/       metrics: classification, equity, calibration, silent failures, citations, agreement
+  packs/        benchmark pack loader and checksum verification
+  reporting/    Markdown renderer (JSON comes from the report model)
+  mcp_server/   FastMCP server
+  cli.py        command line
+benchmarks/eligibility-screening-synthetic-v1/   reference pack, expected answers, golden reports
+examples/bring_your_own_data/                    a second task, with several annotators per record
+docs/                                            schema, metrics, packs, private use, limitations
+scripts/                                         pack builder (maintainers) and schema export
+tests/                                           66 tests
+```
+
+## 11. Relation to ProtoScreen and Certivyn
+
+- **ProtoScreen** built and evaluated one eligibility-screening pipeline. Its hold-out set stays
+  frozen. Concordyn takes its evaluation ideas, generalises them to any labelled task, and uses
+  its synthetic cohort for the reference pack.
+- **Certivyn** (planned) will call Concordyn through MCP to decide whether an agent's output
+  may be finalised, sent back for refinement, or passed to a human.
+
+## 12. Next
+
+- **v1.1:** reliability and equity plots; reference packs for the heart-failure and diabetes
+  protocols; a pack built from real ClinicalTrials.gov eligibility text.
+- **v2:** trajectory scoring (did the agent verify before acting, did it carry facts forward
+  correctly, are step-level citations grounded), and contract tests with a minimal Certivyn gate.
+
+## License and citation
+
+Apache License 2.0 (see `LICENSE`). If you use Concordyn in research, please cite it using
+`CITATION.cff`.

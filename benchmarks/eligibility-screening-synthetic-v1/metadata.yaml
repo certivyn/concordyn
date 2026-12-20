@@ -1,0 +1,39 @@
+pack_id: eligibility-screening-synthetic-v1
+name: Eligibility screening (synthetic, CKD protocol)
+version: "1.0.0"
+schema_version: "1.0"
+description: >-
+  3,500 fully synthetic patients screened against an original CKD SGLT2-style
+  eligibility protocol. Three runs: a precise rule-based screener that matches
+  gold, a template baseline that swaps the eGFR range for a CKD diagnosis flag,
+  and a planted-faults run with known errors used to check that Concordyn's
+  metrics find exactly what was planted.
+data_origin: synthetic
+gold_label_source: ProtoScreen labeling/gold_rules.py (deterministic rules written from the protocol text)
+gold_label_note: Gold labels are rule-based, not clinician-labelled. They describe the synthetic protocol, not real patients.
+generation_seed: 2026
+known_limitations:
+  - All patients are synthetic (ProtoScreen generator, seed 42). Results say nothing about real patients or real trials.
+  - The protocol is short and cleanly worded; real ClinicalTrials.gov text is harder to extract.
+  - The generator is race-blind, so race differences in this pack reflect the screener (or planted faults), not disease prevalence.
+  - The template run is a baseline designed to show a known failure, not a real commercial screener.
+gold_file: gold.jsonl
+runs:
+  precise:
+    file: runs/precise.jsonl
+    description: ProtoScreen rule-based extractor + precise screener. Agrees with gold on every record.
+  template:
+    file: runs/template.jsonl
+    description: ProtoScreen template baseline. Replaces "eGFR between 20 and 90" with "has a CKD diagnosis flag".
+  planted_faults:
+    file: runs/planted_faults.jsonl
+    description: The precise run with known errors planted (see expected/planted_faults.json).
+sources:
+  ckd-sglt2-protocol: sources/ckd_sglt2_protocol.txt
+default_config:
+  task_type: binary
+  positive_label: eligible
+  subgroup_columns: [sex, race_ethnicity, age_band, diabetes, ckd_diagnosis_flag]
+  intersections:
+    - [sex, race_ethnicity]
+  min_denominator: 30

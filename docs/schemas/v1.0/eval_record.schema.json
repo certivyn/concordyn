@@ -1,0 +1,373 @@
+{
+  "$defs": {
+    "CitationSpan": {
+      "additionalProperties": false,
+      "description": "A piece of source text the agent cited as evidence.\n\n`start`/`end` are character offsets into the source text (end is\nexclusive, like Python slicing). Give both or neither.",
+      "properties": {
+        "end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "CitationSpan",
+      "type": "object"
+    },
+    "GoldLabel": {
+      "additionalProperties": false,
+      "description": "The reference answer. Optional `annotations` hold individual raters' labels.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Labels from individual annotators, if more than one person labelled this record.",
+          "title": "Annotations"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "GoldLabel",
+      "type": "object"
+    },
+    "Prediction": {
+      "additionalProperties": false,
+      "description": "What the agent decided for one record.",
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The agent's confidence in the label it chose.",
+          "title": "Confidence"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "p_positive": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Binary tasks: the agent's probability that the positive label is correct.",
+          "title": "P Positive"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "Prediction",
+      "type": "object"
+    },
+    "TrajectoryStep": {
+      "additionalProperties": false,
+      "description": "One step of an agent run. Stored in schema 1.0; scored from v2.",
+      "properties": {
+        "action_type": {
+          "enum": [
+            "tool_call",
+            "llm_call",
+            "memory_read",
+            "memory_write",
+            "decision",
+            "interrupt",
+            "human_feedback"
+          ],
+          "title": "Action Type",
+          "type": "string"
+        },
+        "agent_or_node": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Agent Or Node"
+        },
+        "arguments": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arguments"
+        },
+        "citation_spans": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CitationSpan"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Citation Spans"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "node_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node Name"
+        },
+        "observation": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observation"
+        },
+        "state_snapshot": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "State Snapshot"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        }
+      },
+      "required": [
+        "step_id",
+        "action_type"
+      ],
+      "title": "TrajectoryStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "One case to evaluate.",
+  "properties": {
+    "citation_spans": {
+      "items": {
+        "$ref": "#/$defs/CitationSpan"
+      },
+      "title": "Citation Spans",
+      "type": "array"
+    },
+    "final_output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Prediction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The agent's answer. Missing means the agent gave no answer (counts against coverage)."
+    },
+    "gold": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GoldLabel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The reference answer. Records without gold are excluded from scoring, with a warning."
+    },
+    "input": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input"
+    },
+    "record_id": {
+      "minLength": 1,
+      "title": "Record Id",
+      "type": "string"
+    },
+    "subgroup_fields": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Subgroup Fields",
+      "type": "object"
+    },
+    "trajectory": {
+      "items": {
+        "$ref": "#/$defs/TrajectoryStep"
+      },
+      "title": "Trajectory",
+      "type": "array"
+    }
+  },
+  "required": [
+    "record_id"
+  ],
+  "title": "EvalRecord",
+  "type": "object"
+}

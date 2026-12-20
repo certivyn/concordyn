@@ -1,0 +1,136 @@
+{
+  "additionalProperties": false,
+  "description": "How to score a set of records. Every field has a safe default.",
+  "properties": {
+    "bootstrap_seed": {
+      "default": 20261219,
+      "title": "Bootstrap Seed",
+      "type": "integer"
+    },
+    "calibration_bins": {
+      "default": 10,
+      "maximum": 100,
+      "minimum": 2,
+      "title": "Calibration Bins",
+      "type": "integer"
+    },
+    "calibration_bootstrap": {
+      "default": 1000,
+      "description": "Bootstrap resamples for the ECE interval (0 = off).",
+      "maximum": 20000,
+      "minimum": 0,
+      "title": "Calibration Bootstrap",
+      "type": "integer"
+    },
+    "ci_level": {
+      "default": 0.95,
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.5,
+      "title": "Ci Level",
+      "type": "number"
+    },
+    "decimals": {
+      "default": 6,
+      "maximum": 12,
+      "minimum": 2,
+      "title": "Decimals",
+      "type": "integer"
+    },
+    "equity_metrics": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "fnr",
+              "fpr",
+              "recall",
+              "precision",
+              "accuracy"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Metrics compared across subgroups. Default: fnr, fpr, accuracy (binary); accuracy (multiclass).",
+      "title": "Equity Metrics"
+    },
+    "intersections": {
+      "description": "Pairs (or larger sets) of columns to combine, e.g. [['sex', 'race_ethnicity']].",
+      "items": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Intersections",
+      "type": "array"
+    },
+    "max_listed_records": {
+      "default": 50,
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Max Listed Records",
+      "type": "integer"
+    },
+    "min_denominator": {
+      "default": 30,
+      "description": "A subgroup is only compared on a metric when that metric's own denominator reaches this count (e.g. FNR needs this many gold-positive records in the group).",
+      "minimum": 1,
+      "title": "Min Denominator",
+      "type": "integer"
+    },
+    "positive_label": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Required for binary tasks: the label that counts as 'positive' (e.g. 'eligible').",
+      "title": "Positive Label"
+    },
+    "silent_failure_threshold": {
+      "default": 0.8,
+      "description": "A wrong answer given with at least this confidence counts as a silent failure.",
+      "maximum": 1.0,
+      "minimum": 0.5,
+      "title": "Silent Failure Threshold",
+      "type": "number"
+    },
+    "subgroup_columns": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Subgroup columns to analyse. None = every column found in the records.",
+      "title": "Subgroup Columns"
+    },
+    "task_type": {
+      "default": "binary",
+      "enum": [
+        "binary",
+        "multiclass"
+      ],
+      "title": "Task Type",
+      "type": "string"
+    }
+  },
+  "title": "EvalConfig",
+  "type": "object"
+}

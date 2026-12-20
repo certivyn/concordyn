@@ -1,0 +1,37 @@
+# Limitations
+
+## Permanent
+
+These describe what any measurement of agreement can and cannot do. They will not be removed.
+
+1. **Agreement, not truth.** Concordyn measures agreement with the gold labels you supply. It does
+   not establish clinical ground truth.
+2. **Gold quality limits everything.** Low-quality or biased gold labels produce misleading
+   results on every metric, including equity and calibration. Annotator agreement (when supplied)
+   shows where annotators disagree. It cannot show a bias they all share.
+3. **Equity needs data.** Equity results exist only for the subgroup fields you supply, and only
+   for groups large enough to compare. Missing values are counted and left out, never imputed.
+4. **Not a substitute** for clinical validation, regulatory review, institutional governance or
+   human oversight.
+5. **Citation grounding is textual.** It checks that a quote exists in the source (and where).
+   It does not judge whether the quote supports the decision.
+
+## Current (v1), planned to shrink
+
+- Final answers only. Agent trajectories are stored but not yet scored (v2).
+- One reference pack (synthetic CKD eligibility). Heart-failure and diabetes packs, and a pack from
+  real ClinicalTrials.gov eligibility text, are planned.
+- No plots yet. Reports have the reliability table and equity tables; figures are planned.
+- Exact-match citation checking only (no whitespace-tolerant or fuzzy matching).
+- No built-in run history or monitoring. Reports are files; Certivyn will add storage and trends.
+- Comparisons are reported with a count and a warning, not with a multiple-comparison correction.
+
+## About the reference pack
+
+- Fully synthetic patients (ProtoScreen generator, seed 42). The generator is race-blind, so race
+  differences in the pack come from the screener or the planted faults, not from disease
+  prevalence.
+- Gold labels are deterministic rules written from the protocol text, not clinician labels.
+- The template run is a baseline designed to show one known failure, not a real product.
+- The planted faults are deliberately simple and well separated. Real errors are messier and
+  overlap.
