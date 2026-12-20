@@ -132,6 +132,15 @@ that doesn't match gold. A step can be both kinds; it is counted once in the tot
 **Errors.** Failed steps, runs with a failed step, and runs that still reached a decision after
 one. Counted, not scored, over every run with steps, including runs that ended without an answer.
 
+## Live-run checks (`check_runs`, no gold label)
+
+For a single live run, where no gold label exists yet. Same definitions as above, applied per run:
+checks before acting use the run's `required_before` rules (or the settings' rules); facts use
+`expected_facts`, values known before the run such as the requested patient, judged at the last
+`decide` step; quotes get the five statuses. Each run gets sorted issue codes. No rates, intervals
+or thresholds, and nothing about whether the decision is correct. Full definitions:
+[v2_design.md](v2_design.md), section 8; fields a gate may rely on: [gate_contract.md](gate_contract.md).
+
 ## Determinism
 
 The core uses only the Python standard library for arithmetic (`math.fsum`, `statistics`,

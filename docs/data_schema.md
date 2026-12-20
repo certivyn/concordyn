@@ -77,6 +77,23 @@ A **selector** names steps by any of `tool_name`, `action_type`, `effect`, e.g.
 `{"tool_name": "screen_patient"}` or `{"effect": "decide"}`. All given parts must match. Selectors
 never use `step_id`, because step IDs differ from run to run.
 
+## Live runs to check (`check_runs`)
+
+A live run has no gold label. One item per run (JSON Schema:
+`docs/schemas/v1.1/run_check_input.schema.json`):
+
+| Field | Required | Meaning |
+|---|---|---|
+| `record_id` | yes | Unique run ID. |
+| `trajectory` | yes | At least one step, as above. |
+| `final_output` | no | The final answer, as above. |
+| `citation_spans` | no | Quotes in the final answer. |
+| `required_before` | no | Rules for this run, as in `gold.required_before`. When absent, the settings' rules apply. |
+| `expected_facts` | no | Values known before the run (for example the patient and protocol the request named). Not a gold answer. |
+
+Settings (`check_settings.schema.json`): `required_before` (rules for every run without its own)
+and `fact_abs_tolerance` (default 0).
+
 ## Settings
 
 | Setting | Default | Meaning |

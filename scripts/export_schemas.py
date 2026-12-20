@@ -17,12 +17,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from concordyn import SCHEMA_VERSION  # noqa: E402
-from concordyn.schemas import EvalConfig, EvalRecord, EvaluationReport  # noqa: E402
+from concordyn.schemas import (  # noqa: E402
+    CheckSettings,
+    EvalConfig,
+    EvalRecord,
+    EvaluationReport,
+    RunCheckInput,
+    RunCheckReport,
+)
 
 MODELS = {
     "eval_record": EvalRecord,
     "eval_config": EvalConfig,
     "evaluation_report": EvaluationReport,
+    "run_check_input": RunCheckInput,
+    "check_settings": CheckSettings,
+    "run_check_report": RunCheckReport,
 }
 
 

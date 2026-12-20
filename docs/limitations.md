@@ -20,6 +20,8 @@ These describe what any measurement of agreement can and cannot do. They will no
 
 - Trajectory metrics follow the gold you write: a missing required check or fact is not measured,
   and checks are judged by what the run shows, not by the agent's own claims.
+- `check_runs` (live runs, no gold label) shows whether a run followed its rules, kept the values
+  it was given and quoted real text. It cannot show whether the decision is correct.
 - Facts are compared in the arguments an agent passes to its tools, not in its free text. In the
   recorded pack, one answer said "No obesity (BMI 33.5 kg/m²)": the decision was right, the
   sentence was wrong, and no metric caught it. Checking free-text claims against the record is a

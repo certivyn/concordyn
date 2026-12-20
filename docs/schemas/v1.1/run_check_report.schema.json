@@ -1,0 +1,316 @@
+{
+  "$defs": {
+    "ChecksBeforeActing": {
+      "additionalProperties": false,
+      "properties": {
+        "measured": {
+          "title": "Measured",
+          "type": "boolean"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "steps": {
+          "description": "Every consequential step a rule covers.",
+          "items": {
+            "$ref": "#/$defs/StepCheck"
+          },
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "measured"
+      ],
+      "title": "ChecksBeforeActing",
+      "type": "object"
+    },
+    "FactCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "at_decision": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Last value stated at or before the last decide step (or in the run, with no decide step).",
+          "title": "At Decision"
+        },
+        "changed_after_match": {
+          "description": "A matching value was later replaced by a wrong one.",
+          "title": "Changed After Match",
+          "type": "boolean"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Expected"
+        },
+        "fact": {
+          "title": "Fact",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "match",
+            "mismatch",
+            "not_stated"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact",
+        "expected",
+        "at_decision",
+        "status",
+        "changed_after_match"
+      ],
+      "title": "FactCheck",
+      "type": "object"
+    },
+    "QuoteCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "exact",
+            "offset_mismatch",
+            "found_no_offsets",
+            "not_found",
+            "unverifiable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "description": "The quote, cut to 200 characters.",
+          "title": "Text",
+          "type": "string"
+        },
+        "where": {
+          "description": "'final' for the final answer, else the step_id.",
+          "title": "Where",
+          "type": "string"
+        }
+      },
+      "required": [
+        "where",
+        "status",
+        "text"
+      ],
+      "title": "QuoteCheck",
+      "type": "object"
+    },
+    "RunCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "checks_before_acting": {
+          "$ref": "#/$defs/ChecksBeforeActing"
+        },
+        "decided_after_error": {
+          "title": "Decided After Error",
+          "type": "boolean"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decision"
+        },
+        "decision_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Decision Confidence"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/FactCheck"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "failed_steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Failed Steps",
+          "type": "array"
+        },
+        "issues": {
+          "description": "Sorted; empty when nothing was found.",
+          "items": {
+            "enum": [
+              "no_decision",
+              "missing_check",
+              "fact_mismatch",
+              "fact_not_stated",
+              "fact_changed",
+              "quote_not_found",
+              "quote_offset_mismatch",
+              "quote_unverifiable",
+              "step_error",
+              "decided_after_error"
+            ],
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "quotes": {
+          "items": {
+            "$ref": "#/$defs/QuoteCheck"
+          },
+          "title": "Quotes",
+          "type": "array"
+        },
+        "record_id": {
+          "title": "Record Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id",
+        "decision",
+        "decision_confidence",
+        "checks_before_acting",
+        "facts",
+        "quotes",
+        "failed_steps",
+        "decided_after_error",
+        "issues"
+      ],
+      "title": "RunCheck",
+      "type": "object"
+    },
+    "StepCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "missing": {
+          "description": "Required checks that did not come (without failing) before this step.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step_id",
+        "missing"
+      ],
+      "title": "StepCheck",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "concordyn_version": {
+      "title": "Concordyn Version",
+      "type": "string"
+    },
+    "input_sha256": {
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "n_runs": {
+      "title": "N Runs",
+      "type": "integer"
+    },
+    "n_runs_without_issues": {
+      "title": "N Runs Without Issues",
+      "type": "integer"
+    },
+    "note": {
+      "default": "These checks need no gold label. They show whether each run followed its rules, kept the values it was given and quoted real text. They do not show whether its decision is correct.",
+      "title": "Note",
+      "type": "string"
+    },
+    "runs": {
+      "description": "All runs, in record_id order, never truncated.",
+      "items": {
+        "$ref": "#/$defs/RunCheck"
+      },
+      "title": "Runs",
+      "type": "array"
+    },
+    "runs_with_issue": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Every issue code, with the number of runs that have it.",
+      "title": "Runs With Issue",
+      "type": "object"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "settings_sha256": {
+      "title": "Settings Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "concordyn_version",
+    "schema_version",
+    "input_sha256",
+    "settings_sha256",
+    "n_runs",
+    "n_runs_without_issues",
+    "runs_with_issue",
+    "runs"
+  ],
+  "title": "RunCheckReport",
+  "type": "object"
+}

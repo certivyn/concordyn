@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "concordyn"
-version = "2.0.0a2"
+version = "2.0.0a3"
 description = "Measure how closely clinical AI agents agree with your reference answers, by subgroup, with honest confidence."
 readme = "README.md"
 license = "Apache-2.0"

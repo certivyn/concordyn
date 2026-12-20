@@ -41,6 +41,7 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
 | `schemas/records.py` | `EvalRecord`, `Prediction`, `GoldLabel`, `CitationSpan`, `TrajectoryStep` |
 | `schemas/config.py` | `EvalConfig` |
 | `schemas/report.py` | `EvaluationReport` and its parts |
+| `schemas/checks.py` | `RunCheckInput`, `CheckSettings`, `RunCheckReport` |
 | `engine/validation.py` | Per-record and cross-record checks |
 | `engine/stats.py` | Wilson, Newcombe, rounding |
 | `engine/classification.py` | Overall metrics |
@@ -51,6 +52,7 @@ records (JSONL / Python / MCP)        benchmark pack (gold + runs + sources)
 | `engine/agreement.py` | Annotator agreement, unanimous-only metrics |
 | `engine/trajectory.py` | Checks before acting, facts kept right, step citations, confident wrong steps, errors |
 | `engine/evaluate.py` | Runs everything; builds the report |
+| `engine/checks.py` | `check_runs`: live-run checks with no gold label (shares step logic with `trajectory.py`) |
 | `packs/` | Pack loader (`PackLoader`, `FilesystemLoader`) and checksums |
 | `reporting/markdown.py` | Markdown report |
 | `mcp_server/server.py` | MCP tools |
@@ -63,3 +65,8 @@ Concordyn 2.0 scores the steps using optional fields added in schema 1.1, and ad
 `evaluate_trajectories`. Nothing in the v1 record format or report changed meaning; the
 compatibility tests (`tests/test_compat_v1.py`) check this against the reports Concordyn 1.0
 produced.
+
+Concordyn 2.0.0a3 adds `check_runs` (Python and MCP) for live runs that have no gold label, and
+`docs/gate_contract.md`, the list of fields a gate may rely on, enforced by
+`tests/test_gate_contract.py`. The per-step check logic is one function
+(`covered_step_checks`) used by both `evaluate` and `check_runs`, so they cannot disagree.

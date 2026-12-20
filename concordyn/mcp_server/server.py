@@ -15,11 +15,13 @@ from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
 
 from concordyn import SCHEMA_VERSION, __version__
+from concordyn.engine.checks import check_runs as _check_runs
 from concordyn.engine.evaluate import evaluate
 from concordyn.engine.validation import ConcordynInputError, ValidationResult
 from concordyn.engine.validation import validate_records as _validate
 from concordyn.packs import FilesystemLoader, PackError, PackMetadata, VerifyResult, verify_pack
 from concordyn.reporting.markdown import to_markdown
+from concordyn.schemas.checks import CheckSettings, RunCheckInput, RunCheckReport
 from concordyn.schemas.config import EvalConfig
 from concordyn.schemas.records import EvalRecord
 from concordyn.schemas.report import EvaluationReport
@@ -29,7 +31,9 @@ INSTRUCTIONS = (
     "confidence intervals, calibration, silent failures (confident but wrong) and citation grounding, "
     "and, for agent runs, whether required checks came before each decision and whether facts stayed right. "
     "Results measure agreement with the supplied gold labels, not clinical truth. "
-    "Call get_schemas first if you are building records; call validate_records before evaluate_predictions."
+    "Call get_schemas first if you are building records; call validate_records before evaluate_predictions. "
+    "For a live run with no gold label, call check_runs: it reports missing checks, wrong given values, "
+    "fabricated quotes and failed steps, but not whether the decision is correct."
 )
 
 
@@ -96,6 +100,23 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
             raise _input_error(exc) from exc
 
     @mcp.tool
+    def check_runs(
+        runs: list[dict[str, Any]],
+        settings: Optional[dict[str, Any]] = None,
+        sources: Optional[dict[str, str]] = None,
+    ) -> RunCheckReport:
+        """Check live agent runs that have no gold label. Each run: record_id, trajectory (steps as in
+        evaluate_trajectories), final_output?, citation_spans?, required_before? (rules for this run),
+        expected_facts? (values known before the run, such as the requested patient). settings may give
+        required_before for every run and fact_abs_tolerance. Per run: decision, missing checks, fact
+        status at decision, quote status, failed steps, and sorted issue codes. Applies no thresholds and
+        does not say whether the decision is correct."""
+        try:
+            return _check_runs(runs, settings, sources)
+        except ConcordynInputError as exc:
+            raise _input_error(exc) from exc
+
+    @mcp.tool
     def validate_records(
         records: list[dict[str, Any]],
         config: Optional[dict[str, Any]] = None,
@@ -119,11 +140,13 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
 
     @mcp.tool
     def get_schemas() -> dict[str, Any]:
-        """JSON Schemas for one input record and for the evaluation settings."""
+        """JSON Schemas for one input record, the evaluation settings, one live run to check and its settings."""
         return {
             "schema_version": SCHEMA_VERSION,
             "EvalRecord": EvalRecord.model_json_schema(),
             "EvalConfig": EvalConfig.model_json_schema(),
+            "RunCheckInput": RunCheckInput.model_json_schema(),
+            "CheckSettings": CheckSettings.model_json_schema(),
         }
 
     return mcp

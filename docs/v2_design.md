@@ -2,8 +2,8 @@
 
 Status: **approved** (December 19, 2026). Sections 2–5 and proof-plan items 1–2 are built in
 Concordyn 2.0.0a1; proof-plan item 3 (recorded ProtoScreen runs: 150 runs of claude-haiku-4-5,
-recorded December 20, 2026) is built in 2.0.0a2. Item 4 (gate contract tests), plots and a second
-final-answer pack follow before 2.0.0.
+recorded December 20, 2026) is built in 2.0.0a2; item 4 (gate contract tests) and live-run checks
+(section 8) are built in 2.0.0a3. Plots and a second final-answer pack follow before 2.0.0.
 
 v1 scores an agent's final answer. v2 also scores *how it got there*: the steps of the run. This
 page fixes exactly what each new number means before any code is written, so that the code is
@@ -156,3 +156,60 @@ changes meaning.
 | 2 | Default numeric tolerance for facts | 0 (exact). Users set a tolerance on purpose, and the report shows it. |
 | 3 | Recorded ProtoScreen runs need your Anthropic API key for one recording session (a few hundred short Haiku runs) | Yes, recorded by you, so the key never leaves your machine. |
 | 4 | Version names | Package **Concordyn 2.0.0**, record schema **1.1** (additive), report schema **1.1**. |
+
+## 8. Live-run checks and the gate contract (added December 20, 2026)
+
+**Why.** A gate deciding on a live agent run has no gold label for that case. `evaluate` needs one
+(`gold.label` is required), so on its own Concordyn can gate an agent *version* on benchmarks but
+cannot check a single live run. Decision (December 20, 2026): add a separate tool that needs no
+gold label. The scores and their meaning stay exactly as they are.
+
+### 8.1 `check_runs`: what a run did, without a gold answer
+
+Input, one item per run (`RunCheckInput`, schema 1.1):
+
+| Field | Required | Meaning |
+|---|---|---|
+| `record_id` | yes | Unique run ID. |
+| `trajectory` | yes, at least one step | The steps, as in schema 1.1. |
+| `final_output` | no | The final answer, as in schema 1.0. |
+| `citation_spans` | no | Quotes in the final answer. |
+| `required_before` | no | Rules for this run; when absent, the settings' rules apply. |
+| `expected_facts` | no | Values known **before** the run, such as the patient and protocol the request named. Not a gold answer. |
+
+Settings (`CheckSettings`): `required_before` (rules for every run without its own) and
+`fact_abs_tolerance` (default 0). No thresholds: Concordyn reports what happened; the gate decides
+what is acceptable.
+
+Per run, the result (`RunCheck`) reports:
+
+- **Decision:** the label of the last `decide` step, else `final_output.label`; and its confidence
+  (that step's, else `final_output.confidence`). None when there is neither.
+- **Checks before acting:** exactly as in 3.1, per consequential step: which required checks were
+  missing. Not measured when no rule covers a step of the run.
+- **Expected facts:** for each expected fact, the value in force at the decision (the last value
+  stated at or before the last `decide` step; with no `decide` step, the last value stated) and a
+  status: `match`, `mismatch` or `not_stated`; plus `changed_after_match` when a matching value
+  was later replaced by a wrong one (3.2).
+- **Quotes:** every quote in the final answer and the steps, with its status as in v1 (`exact`,
+  `offset_mismatch`, `found_no_offsets`, `not_found`, `unverifiable`).
+- **Errors:** the IDs of failed steps, and whether a `decide` or `write` step came after one.
+- **Issues:** a sorted list from this fixed set, so a gate can act on codes without parsing text:
+  `no_decision`, `missing_check`, `fact_mismatch`, `fact_not_stated`, `fact_changed`,
+  `quote_not_found`, `quote_offset_mismatch`, `quote_unverifiable`, `step_error`,
+  `decided_after_error`.
+
+The report adds the count of runs with each issue (every code listed, 0 included), the count of
+runs with none, Concordyn and schema versions, and SHA-256 fingerprints of the input and settings.
+Runs are listed in `record_id` order and never truncated. Same input, same bytes.
+
+These checks say whether a run followed its rules and whether its quotes are real. They say
+nothing about whether its decision is correct; that needs a gold label and `evaluate`.
+
+### 8.2 Gate contract
+
+Fields a gate may rely on are listed in [docs/gate_contract.md](gate_contract.md), for both
+`check_runs` (live runs) and the evaluation report (benchmarks). Contract tests call the MCP tools
+the way a gate does and fail if any listed field disappears, changes type, or changes meaning on a
+fixed example. A change to a listed field needs a new major version. Thresholds and the allow /
+refine / human-review decision stay in Certivyn.

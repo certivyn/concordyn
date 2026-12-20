@@ -9,15 +9,17 @@
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
 
-**Status (December 20, 2026), v2.0.0a2:** Concordyn now scores agent runs step by step as well as
+**Status (December 20, 2026), v2.0.0a3:** Concordyn now scores agent runs step by step as well as
 final answers. It checks whether required checks came before each decision, whether facts stayed
 right, whether step quotes are real, and which steps were confidently wrong. Record schema 1.1 only
 adds optional fields; every v1.0 record gets exactly the same numbers. Three reference packs are
 built from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers,
 generated agent runs with planted faults, and **150 agent runs recorded from a real model**
-(claude-haiku-4-5). There are 112 tests, including checks that every planted fault is found
-exactly, and byte-for-byte checks of the reference reports that CI runs on Windows, macOS and Linux
-(Python 3.11–3.13). Before 2.0.0: gate contract tests and plots ([design](docs/v2_design.md)).
+(claude-haiku-4-5). New in 2.0.0a3: `check_runs`, which checks a single live run with no gold
+label, and a [gate contract](docs/gate_contract.md) listing what a gate may rely on. There are 145
+tests, including checks that every planted fault is found exactly, and byte-for-byte checks of
+the reference reports that CI runs on Windows, macOS and Linux (Python 3.11–3.13). Before 2.0.0:
+plots and one more final-answer pack ([design](docs/v2_design.md)).
 
 Concordyn is the measurement layer for [Certivyn](https://github.com/efchea1/certivyn) (a platform for gating and improving clinical
 agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
@@ -163,6 +165,26 @@ of 33.5 is in the obese range; the protocol only excludes BMI ≥ 40, so the dec
 the sentence was wrong. Concordyn checks the facts an agent passes to its tools, not claims in its
 free text, so this error does not appear in the report (see section 10).
 
+### Checking a live run, with no gold label
+
+Scoring needs a gold label, which a live run doesn't have yet. `check_runs` checks what can be
+checked without one: were the required checks done before the decision, were the values the
+request named (patient, protocol) kept right, are the quotes really in the source, did a step fail?
+
+```python
+from concordyn import check_runs
+
+rules = [{"action": {"effect": "decide"}, "requires": [{"tool_name": "screen_patient"}]}]
+result = check_runs(runs, settings={"required_before": rules}, sources={"protocol": protocol_text})
+for run in result.runs:
+    print(run.record_id, run.decision, run.issues)   # e.g. SYN-00042 eligible ['missing_check']
+```
+
+Each run gets sorted issue codes such as `missing_check`, `fact_mismatch`, `quote_not_found` or
+`decided_after_error`. Concordyn applies no thresholds: a gate decides what to allow. On the
+planted-fault pack, `check_runs` finds exactly the runs that `evaluate` finds, without the gold
+labels; on the 150 recorded runs it finds no issues.
+
 ## 6. Quick start
 
 **Windows (PowerShell):**
@@ -300,6 +322,7 @@ about:
 - Citation grounding checks that a quote exists in the source, not that it supports the decision.
 - It does not replace clinical validation, regulatory review, or human oversight.
 - Step metrics follow the gold you write. A check or fact the gold doesn't name is not measured.
+- `check_runs` shows whether a live run followed its rules, not whether its decision is right.
 - Facts are checked in what an agent passes to its tools, not in its free text. A wrong sentence
   in an otherwise correct answer is not caught (the BMI example in section 5).
 - The recorded pack is one model, recorded once, on synthetic patients and one task.
@@ -317,9 +340,10 @@ concordyn serve
 ```
 
 Tools: `list_available_benchmarks`, `run_benchmark`, `evaluate_predictions`,
-`evaluate_trajectories`, `validate_records`, `verify_benchmark`, `render_report_markdown`,
-`get_schemas`. Inputs and outputs are typed, and
-input errors come back with the field path and a hint for every problem.
+`evaluate_trajectories`, `check_runs`, `validate_records`, `verify_benchmark`,
+`render_report_markdown`, `get_schemas`. Inputs and outputs are typed, and input errors come back
+with the field path and a hint for every problem. The fields a gate may rely on, and the promises
+about them, are in [docs/gate_contract.md](docs/gate_contract.md).
 
 Example client configuration:
 
@@ -331,9 +355,9 @@ Example client configuration:
 
 ```
 concordyn/
-  schemas/      record, settings and report models (Pydantic v2)
+  schemas/      record, settings, report and live-run check models (Pydantic v2)
   engine/       metrics: classification, equity, calibration, silent failures, citations, agreement,
-                agent runs (trajectory.py)
+                agent runs (trajectory.py), live-run checks with no gold label (checks.py)
   packs/        benchmark pack loader and checksum verification
   reporting/    Markdown renderer (JSON comes from the report model)
   mcp_server/   FastMCP server
@@ -342,10 +366,10 @@ benchmarks/eligibility-screening-synthetic-v1/   final-answer pack, expected ans
 benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answers, golden reports
 benchmarks/protoscreen-agent-recorded-v1/        150 real agent runs (built from recordings/)
 examples/bring_your_own_data/                    a second task, with several annotators per record
-docs/                                            schemas (v1.0, v1.1), metrics, v2 design, packs, private use, limitations
+docs/                                            schemas (v1.0, v1.1), metrics, v2 design, gate contract, packs, private use, limitations
 scripts/                                         pack builders and README figure (maintainers), schema export
 recordings/                                      recorded real agent runs (source of the recorded pack)
-tests/                                           112 tests; fixtures/v1.0 holds Concordyn 1.0's reports
+tests/                                           145 tests; fixtures/v1.0 holds Concordyn 1.0's reports
 ```
 
 ## 13. Relation to ProtoScreen and Certivyn
@@ -360,10 +384,11 @@ tests/                                           112 tests; fixtures/v1.0 holds 
 
 Remaining for 2.0.0 ([design](docs/v2_design.md)):
 
-- **Gate contract tests:** tests here that call the MCP tools the way a gate does. The Measurement
-  Gate itself (thresholds; allow / refine / human review) is being built in
-  [Certivyn](https://github.com/efchea1/certivyn), which installs Concordyn as a package.
 - **Plots and one more final-answer pack** (heart-failure or diabetes protocol).
+
+After that, the Measurement Gate (thresholds; allow / refine / human review) is built in
+[Certivyn](https://github.com/efchea1/certivyn), which installs Concordyn as a package and relies
+only on the [gate contract](docs/gate_contract.md).
 
 ## License and citation
 

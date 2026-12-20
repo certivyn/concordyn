@@ -1,0 +1,105 @@
+{
+  "$defs": {
+    "RequiredBefore": {
+      "additionalProperties": false,
+      "description": "Steps matching every `requires` selector must come before a step matching `action` (schema 1.1).",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/StepSelector"
+        },
+        "requires": {
+          "items": {
+            "$ref": "#/$defs/StepSelector"
+          },
+          "minItems": 1,
+          "title": "Requires",
+          "type": "array"
+        }
+      },
+      "required": [
+        "action",
+        "requires"
+      ],
+      "title": "RequiredBefore",
+      "type": "object"
+    },
+    "StepSelector": {
+      "additionalProperties": false,
+      "description": "Names steps by what they are, never by position or step_id (schema 1.1).",
+      "properties": {
+        "action_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "tool_call",
+                "llm_call",
+                "memory_read",
+                "memory_write",
+                "decision",
+                "interrupt",
+                "human_feedback"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Type"
+        },
+        "effect": {
+          "anyOf": [
+            {
+              "enum": [
+                "read",
+                "none",
+                "decide",
+                "write"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effect"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        }
+      },
+      "title": "StepSelector",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "fact_abs_tolerance": {
+      "default": 0.0,
+      "minimum": 0.0,
+      "title": "Fact Abs Tolerance",
+      "type": "number"
+    },
+    "required_before": {
+      "description": "Rules for every run that does not carry its own.",
+      "items": {
+        "$ref": "#/$defs/RequiredBefore"
+      },
+      "title": "Required Before",
+      "type": "array"
+    }
+  },
+  "title": "CheckSettings",
+  "type": "object"
+}

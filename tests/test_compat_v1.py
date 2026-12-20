@@ -44,7 +44,15 @@ def test_example_v1_numbers_unchanged():
     assert new["provenance"]["input_sha256"] == old["provenance"]["input_sha256"]
 
 
-@pytest.mark.parametrize("name", sorted(MODELS))
+V1_0_SCHEMAS = sorted(p.name.removesuffix(".schema.json")
+                      for p in (ROOT / "docs" / "schemas" / "v1.0").glob("*.schema.json"))
+
+
+def test_v1_0_schemas_are_all_still_exported():
+    assert V1_0_SCHEMAS and set(V1_0_SCHEMAS) <= set(MODELS)
+
+
+@pytest.mark.parametrize("name", V1_0_SCHEMAS)
 def test_schema_1_1_only_adds_to_1_0(name):
     """Every object in the v1.0 contract still exists with all its fields, and nothing
     that was optional became required. Allowed values may grow, never shrink."""

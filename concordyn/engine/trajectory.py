@@ -12,7 +12,7 @@ from typing import Optional
 
 from concordyn.engine.citations import STATUSES, span_status
 from concordyn.engine.stats import Rounder
-from concordyn.schemas.records import EvalRecord, FactValue, StepSelector, TrajectoryStep
+from concordyn.schemas.records import EvalRecord, FactValue, RequiredBefore, StepSelector, TrajectoryStep
 from concordyn.schemas.report import (
     CitationProblem,
     ErrorSummary,
@@ -57,34 +57,38 @@ class VerificationCounts:
     missing: tuple[str, ...]  # one entry per missing requirement, per unverified step
 
 
-def verify_record(rec: EvalRecord) -> Optional[VerificationCounts]:
-    """None when the record has no rules or no covered consequential step."""
-    rules = rec.gold.required_before if rec.gold else None
-    if not rules or not rec.trajectory:
-        return None
-    steps = rec.trajectory
-    covered = verified = 0
-    missing: list[str] = []
+def covered_step_checks(steps: list[TrajectoryStep], rules: list[RequiredBefore]) -> list[tuple[str, list[str]]]:
+    """For each consequential step that a rule covers, in order: (step_id, sorted missing checks).
+    A check counts only if a matching step came earlier and did not fail. Shared by `evaluate`
+    (3.1) and `check_runs` (8.1), so the two can never disagree."""
+    out: list[tuple[str, list[str]]] = []
     for i, step in enumerate(steps):
         if step.effect not in CONSEQUENTIAL:
             continue
         applicable = [r for r in rules if selector_matches(step, r.action)]
         if not applicable:
             continue
-        covered += 1
-        step_missing = []
+        step_missing = set()
         for rule in applicable:
             for req in rule.requires:
                 done = any(selector_matches(prev, req) and prev.error is None for prev in steps[:i])
                 if not done:
-                    step_missing.append(req.describe())
-        if step_missing:
-            missing.extend(sorted(set(step_missing)))
-        else:
-            verified += 1
-    if covered == 0:
+                    step_missing.add(req.describe())
+        out.append((step.step_id, sorted(step_missing)))
+    return out
+
+
+def verify_record(rec: EvalRecord) -> Optional[VerificationCounts]:
+    """None when the record has no rules or no covered consequential step."""
+    rules = rec.gold.required_before if rec.gold else None
+    if not rules or not rec.trajectory:
         return None
-    return VerificationCounts(covered=covered, verified=verified, missing=tuple(missing))
+    checked = covered_step_checks(rec.trajectory, rules)
+    if not checked:
+        return None
+    missing = tuple(m for _, step_missing in checked for m in step_missing)
+    verified = sum(1 for _, step_missing in checked if not step_missing)
+    return VerificationCounts(covered=len(checked), verified=verified, missing=missing)
 
 
 def verification_report(
