@@ -9,15 +9,15 @@
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
 
-**Status (December 19, 2026), v2.0.0a1:** Concordyn now scores agent runs step by step as well as
+**Status (December 20, 2026), v2.0.0a2:** Concordyn now scores agent runs step by step as well as
 final answers. It checks whether required checks came before each decision, whether facts stayed
 right, whether step quotes are real, and which steps were confidently wrong. Record schema 1.1 only
-adds optional fields; every v1.0 record gets exactly the same numbers. Two reference packs are built
-from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers and
-agent runs. There are 108 tests, including checks that every planted fault in both packs is found
+adds optional fields; every v1.0 record gets exactly the same numbers. Three reference packs are
+built from [ProtoScreen](https://github.com/efchea1/protoscreen)'s synthetic cohort: final answers,
+generated agent runs with planted faults, and **150 agent runs recorded from a real model**
+(claude-haiku-4-5). There are 112 tests, including checks that every planted fault is found
 exactly, and byte-for-byte checks of the reference reports that CI runs on Windows, macOS and Linux
-(Python 3.11–3.13). Before 2.0.0: recorded real agent runs, gate contract tests and plots
-([design](docs/v2_design.md)).
+(Python 3.11–3.13). Before 2.0.0: gate contract tests and plots ([design](docs/v2_design.md)).
 
 Concordyn is the measurement layer for [Certivyn](https://github.com/efchea1/certivyn) (a platform for gating and improving clinical
 agents, not yet released). It grew out of [ProtoScreen](https://github.com/efchea1/protoscreen),
@@ -133,8 +133,35 @@ expected answers were counted by the build script:
 | 15 wrong decisions at 0.95 confidence, plus the wrong-eGFR steps given at ≥ 0.8 | 38 confident wrong steps (15 wrong decisions, 23 wrong facts) | 38 (15, 23) |
 | 10 runs that decided after a failed step | 10 | 10, with a warning |
 
-The clean run scores 1.000 on every check, with no confident wrong steps. These runs are generated,
-not recorded from a real model; recorded ProtoScreen agent runs are next.
+The clean run scores 1.000 on every check, with no confident wrong steps.
+
+### Recorded runs from a real model
+
+The pack `protoscreen-agent-recorded-v1` holds 150 runs of ProtoScreen's unchanged `--agent` loop,
+driven by claude-haiku-4-5 and recorded once on December 20, 2026. Each run asks the model to screen
+one synthetic development patient: 50 runs per protocol (heart failure, CKD, type 2 diabetes), half
+of them eligible, phrased one of three ways (protocol ID, plain words such as "the heart failure
+trial", or the patient number only). Every turn, tool call, result and final answer is committed in
+`recordings/`, so the report can be rebuilt without an API key.
+
+| Check | Result (95% CI) |
+|---|---|
+| Final answers correct | 150 / 150 (0.975–1.000) |
+| Screened before deciding | 150 / 150 (0.975–1.000) |
+| Tool arguments right at decision (protocol, patient, mode, extractor) | 600 / 600 (0.994–1.000) |
+| Failed steps, runs with no answer | 0, 0 |
+| Gaps by protocol, wording, sex, race and ethnicity, age band | none; groups under 30 are shown but not compared |
+
+So on this task the model did its part every time: it picked the right tool and protocol, even when
+the request named the trial in plain words or not at all, and it reported the tool's decision
+faithfully. The screening itself is done by ProtoScreen's rule-based tool, so this measures the
+agent's handling of the tool, not its own clinical judgement. A clean result is still a result, and
+150 runs cannot rule out an error rate of up to about 2.5%.
+
+What Concordyn did **not** catch: in one run the model wrote "No obesity (BMI 33.5 kg/m²)". A BMI
+of 33.5 is in the obese range; the protocol only excludes BMI ≥ 40, so the decision was right but
+the sentence was wrong. Concordyn checks the facts an agent passes to its tools, not claims in its
+free text, so this error does not appear in the report (see section 10).
 
 ## 6. Quick start
 
@@ -273,7 +300,9 @@ about:
 - Citation grounding checks that a quote exists in the source, not that it supports the decision.
 - It does not replace clinical validation, regulatory review, or human oversight.
 - Step metrics follow the gold you write. A check or fact the gold doesn't name is not measured.
-- The trajectory pack is generated, not recorded from a real model (recorded runs are next).
+- Facts are checked in what an agent passes to its tools, not in its free text. A wrong sentence
+  in an otherwise correct answer is not caught (the BMI example in section 5).
+- The recorded pack is one model, recorded once, on synthetic patients and one task.
 - This repository contains synthetic data only. Results here say nothing about real patients.
 
 More detail: [docs/limitations.md](docs/limitations.md).
@@ -311,11 +340,12 @@ concordyn/
   cli.py        command line
 benchmarks/eligibility-screening-synthetic-v1/   final-answer pack, expected answers, golden reports
 benchmarks/eligibility-trajectory-synthetic-v1/  agent-run pack, expected answers, golden reports
+benchmarks/protoscreen-agent-recorded-v1/        150 real agent runs (built from recordings/)
 examples/bring_your_own_data/                    a second task, with several annotators per record
 docs/                                            schemas (v1.0, v1.1), metrics, v2 design, packs, private use, limitations
 scripts/                                         pack builders and README figure (maintainers), schema export
 recordings/                                      recorded real agent runs (source of the recorded pack)
-tests/                                           108 tests; fixtures/v1.0 holds Concordyn 1.0's reports
+tests/                                           112 tests; fixtures/v1.0 holds Concordyn 1.0's reports
 ```
 
 ## 13. Relation to ProtoScreen and Certivyn
@@ -330,11 +360,6 @@ tests/                                           108 tests; fixtures/v1.0 holds 
 
 Remaining for 2.0.0 ([design](docs/v2_design.md)):
 
-- **Recorded agent runs:** the tools are ready. `scripts/record_protoscreen_runs.py` runs
-  ProtoScreen's real `--agent` loop once and saves every turn, tool call, result, error and final
-  answer; `scripts/build_recorded_pack.py` turns that into the pack `protoscreen-agent-recorded-v1`.
-  The recording itself is next, so the metrics are shown on a real model's behaviour, still
-  reproducibly.
 - **Gate contract tests:** tests here that call the MCP tools the way a gate does. The Measurement
   Gate itself (thresholds; allow / refine / human review) is being built in
   [Certivyn](https://github.com/efchea1/certivyn), which installs Concordyn as a package.

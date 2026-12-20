@@ -1,0 +1,28 @@
+pack_id: protoscreen-agent-recorded-v1
+name: ProtoScreen agent runs, recorded from a real model
+version: "1.0.0"
+schema_version: "1.1"
+description: >-
+  Real tool-calling runs of ProtoScreen's agent loop (agent/loop.py), each asked to screen one
+  synthetic development patient on one of three protocols and to end with a DECISION line.
+  Recorded once (2026-12-20) and committed, so scoring is reproducible.
+data_origin: synthetic
+gold_label_source: ProtoScreen labeling/gold_rules.py for the patient and protocol; required checks and facts written for this pack.
+gold_label_note: The model's decision is read only from its required DECISION line. Runs without one count as unanswered.
+known_limitations:
+  - Patients are synthetic (ProtoScreen generator, seed 42); only development patients are used.
+  - One recording per run; a model can behave differently on another day or with other settings.
+  - Facts compare the arguments the model passed to tools with the request, not its free text.
+  - Recordings (protoscreen_agent_runs.jsonl) are the source of truth; this pack is rebuilt from them.
+# recordings:
+#   - "protoscreen_agent_runs.jsonl: sha256 9b67b8eebde055bb65209d80aa49d70a30d1dc7036ccf5330c87416cf8a7a389"
+gold_file: gold.jsonl
+runs:
+  claude-haiku-4-5:
+    file: runs/claude-haiku-4-5.jsonl
+    description: ProtoScreen --agent loop driven by claude-haiku-4-5, recorded once.
+default_config:
+  task_type: binary
+  positive_label: eligible
+  subgroup_columns: [protocol, prompt_style, sex, race_ethnicity, age_band]
+  min_denominator: 30

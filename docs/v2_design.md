@@ -1,8 +1,9 @@
 # Concordyn v2 design: trajectory scoring
 
 Status: **approved** (December 19, 2026). Sections 2–5 and proof-plan items 1–2 are built in
-Concordyn 2.0.0a1. Proof-plan items 3–4 (recorded ProtoScreen runs, gate contract tests), plots and
-a second final-answer pack follow before 2.0.0.
+Concordyn 2.0.0a1; proof-plan item 3 (recorded ProtoScreen runs: 150 runs of claude-haiku-4-5,
+recorded December 20, 2026) is built in 2.0.0a2. Item 4 (gate contract tests), plots and a second
+final-answer pack follow before 2.0.0.
 
 v1 scores an agent's final answer. v2 also scores *how it got there*: the steps of the run. This
 page fixes exactly what each new number means before any code is written, so that the code is

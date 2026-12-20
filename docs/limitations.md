@@ -20,8 +20,12 @@ These describe what any measurement of agreement can and cannot do. They will no
 
 - Trajectory metrics follow the gold you write: a missing required check or fact is not measured,
   and checks are judged by what the run shows, not by the agent's own claims.
-- The trajectory pack is generated, not recorded from a real model. Recorded ProtoScreen agent
-  runs are planned as a second trajectory pack.
+- Facts are compared in the arguments an agent passes to its tools, not in its free text. In the
+  recorded pack, one answer said "No obesity (BMI 33.5 kg/m²)": the decision was right, the
+  sentence was wrong, and no metric caught it. Checking free-text claims against the record is a
+  candidate metric after 2.0.0.
+- The recorded pack (`protoscreen-agent-recorded-v1`) is one model (claude-haiku-4-5), recorded
+  once, on synthetic patients and one task. Another model, day or setting can behave differently.
 - One final-answer reference pack (synthetic CKD eligibility). Heart-failure and diabetes packs,
   and a pack from real ClinicalTrials.gov eligibility text, are planned.
 - No plots yet. Reports have the reliability table and equity tables; figures are planned.
