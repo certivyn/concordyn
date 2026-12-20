@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A public demo in `demo/` (Streamlit): score any reference pack, see each planted fault next to
+  what Concordyn found, check single agent runs the way a gate would, and replay the 150 recorded
+  real-model runs. It calls no model, needs no API key, takes no uploads and saves nothing. It
+  installs Concordyn from PyPI, so it shows the released package. Not part of the package itself.
+- CI job "demo app runs every page": every page, pack, run and filter, with network connections
+  blocked.
+
 ## 2.0.2 (December 20, 2026)
 
 Housekeeping. No change to any metric, report field or pack record (two pack READMEs get the new

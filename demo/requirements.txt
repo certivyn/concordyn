@@ -1,0 +1,4 @@
+# Streamlit Community Cloud installs these for the demo (this file takes precedence over the
+# repository's pyproject.toml). The demo runs on the released package from PyPI.
+concordyn[plots]>=2.0.2,<3
+streamlit>=1.50,<2
