@@ -73,3 +73,27 @@ def test_mcp_evaluate_trajectories():
     with pytest.raises(ToolError) as info:
         _call("evaluate_trajectories", {"records": [rec("b", "yes", "yes")], "config": {"positive_label": "yes"}})
     assert "evaluate_predictions" in str(info.value)
+
+
+def test_every_tool_is_labelled_read_only_and_closed_world():
+    """What an MCP client is told before connecting: every tool only reads and computes, gives the same
+    answer for the same input, and contacts no outside service."""
+    from fastmcp import Client
+
+    from concordyn.mcp_server.server import build_server
+    from concordyn.packs import FilesystemLoader
+
+    async def go():
+        async with Client(build_server(FilesystemLoader([ROOT / "benchmarks"]))) as c:
+            return await c.list_tools()
+
+    tools = asyncio.run(go())
+    assert len(tools) == 9
+    for tool in tools:
+        assert tool.annotations is not None, tool.name
+        # The wire form, as the MCP spec spells it (camelCase), whatever the Python field names are.
+        wire = tool.annotations.model_dump(mode="json", by_alias=True, exclude_none=True)
+        assert wire.get("title"), tool.name
+        assert {k: wire.get(k) for k in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint")} == {
+            "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False,
+        }, tool.name

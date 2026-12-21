@@ -6,6 +6,9 @@
   what Concordyn found, check single agent runs the way a gate would, and replay the 150 recorded
   real-model runs. It calls no model, needs no API key, takes no uploads and saves nothing. It
   installs Concordyn from PyPI, so it shows the released package. Not part of the package itself.
+- Every MCP tool now carries MCP tool annotations: read-only, not destructive, idempotent (same input,
+  same answer) and closed-world (contacts no outside service), plus a short title. MCP clients can show
+  users that connecting Concordyn changes nothing. A test reads them back over MCP.
 - CI job "demo app runs every page": every page, pack, run and filter, with network connections
   blocked.
 

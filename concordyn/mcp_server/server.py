@@ -37,6 +37,18 @@ INSTRUCTIONS = (
 )
 
 
+def _read_only(title: str) -> dict[str, Any]:
+    """MCP tool annotations: every Concordyn tool only computes and reads its own packs. It changes nothing,
+    gives the same answer for the same input, and contacts no outside service."""
+    return {
+        "title": title,
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    }
+
+
 def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
     loader = loader or FilesystemLoader()
     mcp = FastMCP("concordyn", instructions=INSTRUCTIONS, version=__version__)
@@ -45,12 +57,12 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         detail = json.dumps(exc.result.model_dump(mode="json"), indent=2)
         return ToolError(f"{exc}\n\nAll problems found:\n{detail}")
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("List benchmark packs"))
     def list_available_benchmarks() -> list[PackMetadata]:
         """List the benchmark packs Concordyn can run, with their runs, data origin and limitations."""
         return loader.list_packs()
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Score a benchmark run"))
     def run_benchmark(pack_id: str, run_id: str, config_overrides: Optional[dict[str, Any]] = None) -> EvaluationReport:
         """Score one prediction run of a benchmark pack. config_overrides change the pack's default settings
         (for example {"min_denominator": 20} or {"silent_failure_threshold": 0.9})."""
@@ -61,7 +73,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         except ConcordynInputError as exc:
             raise _input_error(exc) from exc
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Score your own predictions"))
     def evaluate_predictions(
         records: list[dict[str, Any]],
         config: dict[str, Any],
@@ -77,7 +89,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         except ConcordynInputError as exc:
             raise _input_error(exc) from exc
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Score agent runs step by step"))
     def evaluate_trajectories(
         records: list[dict[str, Any]],
         config: dict[str, Any],
@@ -99,7 +111,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         except ConcordynInputError as exc:
             raise _input_error(exc) from exc
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Check live agent runs"))
     def check_runs(
         runs: list[dict[str, Any]],
         settings: Optional[dict[str, Any]] = None,
@@ -116,7 +128,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         except ConcordynInputError as exc:
             raise _input_error(exc) from exc
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Validate records"))
     def validate_records(
         records: list[dict[str, Any]],
         config: Optional[dict[str, Any]] = None,
@@ -125,7 +137,7 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         """Check records against the schema without scoring them. Returns every problem with a field path and a hint."""
         return _validate(records, config, sources)
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Verify a pack's checksums"))
     def verify_benchmark(pack_id: str) -> VerifyResult:
         """Check a pack's files against its published checksums."""
         try:
@@ -133,12 +145,12 @@ def build_server(loader: Optional[FilesystemLoader] = None) -> FastMCP:
         except (PackError, FileNotFoundError) as exc:
             raise ToolError(str(exc)) from exc
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Render a report as Markdown"))
     def render_report_markdown(report: dict[str, Any]) -> str:
         """Turn a report returned by run_benchmark or evaluate_predictions into readable Markdown."""
         return to_markdown(EvaluationReport.model_validate(report))
 
-    @mcp.tool
+    @mcp.tool(annotations=_read_only("Get input schemas"))
     def get_schemas() -> dict[str, Any]:
         """JSON Schemas for one input record, the evaluation settings, one live run to check and its settings."""
         return {
