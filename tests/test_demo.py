@@ -85,9 +85,11 @@ def _no_outside_network(sock, address, *args, **kwargs):
 
 def test_network_guard_allows_loopback_and_blocks_the_rest(monkeypatch):
     monkeypatch.setattr(socket.socket, "connect", _no_outside_network)
-    a, b = socket._fallback_socketpair()  # what Windows uses: a connect to 127.0.0.1
-    a.close()
-    b.close()
+    # What Python's event loop does on Windows: connect to a listening socket on 127.0.0.1.
+    with socket.socket() as server, socket.socket() as client:
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        client.connect(server.getsockname())
     with socket.socket() as s, pytest.raises(AssertionError, match="network"):
         s.connect(("192.0.2.1", 443))
 
