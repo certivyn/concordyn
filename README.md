@@ -6,6 +6,8 @@
 [![PyPI](https://img.shields.io/pypi/v/concordyn)](https://pypi.org/project/concordyn/)
 · Apache 2.0 · Python 3.11+ · Synthetic data only in this repository · Not for clinical use
 
+**Try it in your browser, no install or API key: [concordyn.streamlit.app](https://concordyn.streamlit.app)**
+
 > **What Concordyn measures:** agreement between an agent's answers and the gold labels you
 > supply. It does **not** measure clinical truth. If the gold labels are wrong or biased, every
 > number Concordyn reports, including the equity and calibration numbers, will be misleading too.
@@ -261,7 +263,7 @@ many comparisons, uninformative calibration, disputed labels, skipped cases, rep
   relying only on the [gate contract](https://github.com/certivyn/concordyn/blob/main/docs/gate_contract.md), to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 
-Next for Concordyn: a public demo. Code layout:
+Public demo: [concordyn.streamlit.app](https://concordyn.streamlit.app) ([source](https://github.com/certivyn/concordyn/tree/main/demo)). Code layout:
 [docs/architecture.md](https://github.com/certivyn/concordyn/blob/main/docs/architecture.md). Design of v2: [docs/v2_design.md](https://github.com/certivyn/concordyn/blob/main/docs/v2_design.md).
 
 ## License and citation
