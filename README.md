@@ -20,8 +20,8 @@ Windows, macOS and Linux, and every metric is proven on packs with faults plante
 [What's new](https://github.com/certivyn/concordyn/blob/main/CHANGELOG.md).
 
 Concordyn is part of the [Certivyn](https://github.com/certivyn) open tools for clinical AI agents.
-It is the measurement layer for the [Certivyn platform](https://github.com/certivyn/certivyn)
-(gating and improving clinical agents, in development), and it grew out of
+It is the measurement layer for [Certivyn](https://github.com/certivyn/certivyn)
+(which decides what may be used, `pip install certivyn`), and it grew out of
 [ProtoScreen](https://github.com/certivyn/protoscreen), which showed the approach on one
 eligibility-screening task.
 
@@ -259,7 +259,7 @@ many comparisons, uninformative calibration, disputed labels, skipped cases, rep
 - **[ProtoScreen](https://github.com/certivyn/protoscreen)** built and evaluated one
   eligibility-screening pipeline. Its hold-out set stays frozen. Concordyn generalises its
   evaluation ideas to any labelled task and uses its synthetic cohort for the reference packs.
-- **[Certivyn](https://github.com/certivyn/certivyn)** (in development) calls Concordyn through MCP,
+- **[Certivyn](https://github.com/certivyn/certivyn)** (`pip install certivyn`) uses Concordyn as a package,
   relying only on the [gate contract](https://github.com/certivyn/concordyn/blob/main/docs/gate_contract.md), to decide whether an agent's output
   may be finalised, sent back for refinement, or passed to a human.
 

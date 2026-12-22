@@ -57,7 +57,8 @@ about:
   systems. The numbers behind each figure are exact and tested; the images are not compared byte
   for byte.
 - Exact-match citation checking only (no whitespace-tolerant or fuzzy matching).
-- No built-in run history or monitoring. Reports are files; Certivyn will add storage and trends.
+- No built-in run history or monitoring. Reports are files; [Certivyn](https://github.com/certivyn/certivyn) keeps a run history
+  and trends.
 - Comparisons are reported with a count and a warning, not with a multiple-comparison correction.
 
 ## About the reference pack
