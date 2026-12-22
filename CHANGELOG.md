@@ -11,6 +11,8 @@
   users that connecting Concordyn changes nothing. A test reads them back over MCP.
 - CI job "demo app runs every page": every page, pack, run and filter, with network connections
   blocked.
+- CI: the macOS tests run every Monday and by hand (before a release) instead of on every push, because GitHub's
+  macOS runners are often slow to start. Linux and Windows still run on every push.
 
 ## 2.0.2 (December 20, 2026)
 
