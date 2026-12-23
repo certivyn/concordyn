@@ -60,7 +60,7 @@ def to_markdown(r: EvaluationReport) -> str:
     e = r.equity
     out += ["## Subgroup equity", "",
             f"Metrics: {', '.join(e.metrics)}. A group is compared on a metric only when that metric's own "
-            f"denominator is at least {e.min_denominator}; smaller groups are shown but marked *not compared*.", ""]
+            f"denominator is at least {e.min_denominator}; smaller groups are shown but marked *too few to compare*: nothing is known about their gap.", ""]
     for col in e.columns:
         out += [f"### {col.column}", ""]
         if col.n_missing:
@@ -71,7 +71,7 @@ def to_markdown(r: EvaluationReport) -> str:
             cells = []
             for m in g.metrics:
                 s = _p(m.estimate)
-                cells.append(s if m.compared else f"{s} *not compared*")
+                cells.append(s if m.compared else f"{s} *too few to compare: {m.estimate.denominator}, needs {e.min_denominator}*")
             out.append(f"| {g.group} | {g.n} | " + " | ".join(cells) + " |")
         out.append("")
         for gap in col.max_gaps:

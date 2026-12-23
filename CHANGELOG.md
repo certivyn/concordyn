@@ -11,6 +11,8 @@
   users that connecting Concordyn changes nothing. A test reads them back over MCP.
 - CI job "demo app runs every page": every page, pack, run and filter, with network connections
   blocked.
+- The Markdown report says why a small group has no comparison: "too few to compare: 6, needs 30" instead of "not
+  compared", which was easy to misread as "no problem found" (reported by a user). JSON reports are unchanged.
 - CI: the macOS tests run every Monday and by hand (before a release) instead of on every push, because GitHub's
   macOS runners are often slow to start. Linux and Windows still run on every push.
 
